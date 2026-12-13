@@ -1,5 +1,70 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens from the Stage 2b mockups (docs/mockups/mockup-d-focus.html,
+ * direction D “Focus”). Two themes: boreal night (dark, default) and boreal day
+ * (light). Colors are CSS variables so the theme can switch at runtime via
+ * [data-theme="light"] on <html>; Tailwind maps them to utility classes below.
+ */
+:root {
+  --bg: #0d1a2e;
+  --paper: #152238;
+  --paper2: #1a2a42;
+  --edge: #3a5470;
+  --edge2: #4a6478;
+  --ink: #dce8f2;
+  --muted: #a4bccd;
+  --faint: #7c94a8;
+  --gold: #9fc9e4;
+  --ember: #5fa8d0;
+  --ok: #7db88a;
+  --sev-fatal: #e06c6c;
+  --sev-missable: #d9a848;
+  --sev-exclusive: #b48ce0;
+  --sev-warning: #6ca8e0;
+  --hairline: rgba(126, 148, 168, 0.22);
+  --shadow: rgba(4, 10, 18, 0.65);
+}
+
+[data-theme="light"] {
+  --bg: #c9d8e4;
+  --paper: #eef4f8;
+  --paper2: #f9fcfe;
+  --edge: #8ba4b8;
+  --edge2: #4a6478;
+  --ink: #1a2836;
+  --muted: #3e5568;
+  --faint: #5a7488;
+  --gold: #2e5a7a;
+  --ember: #3e789c;
+  --ok: #4e7050;
+  --sev-fatal: #a03030;
+  --sev-missable: #8a6414;
+  --sev-exclusive: #6a4e8a;
+  --sev-warning: #3e6a96;
+  --hairline: rgba(74, 100, 120, 0.3);
+  --shadow: rgba(30, 50, 70, 0.3);
+}
+
+/* Map the runtime-switchable variables into Tailwind utilities (bg-paper, text-ink, …). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-paper2: var(--paper2);
+  --color-edge: var(--edge);
+  --color-edge2: var(--edge2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-gold: var(--gold);
+  --color-ember: var(--ember);
+  --color-ok: var(--ok);
+  --color-fatal: var(--sev-fatal);
+  --color-missable: var(--sev-missable);
+  --color-exclusive: var(--sev-exclusive);
+  --color-sevwarning: var(--sev-warning);
+}
+
 @layer base {
   html,
   body {
@@ -8,16 +73,90 @@
 
   body {
     @apply antialiased;
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  /* Visible focus for every interactive element (spec §12). */
+  :focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--ember) 40%, transparent);
   }
 }
 
-/*
- * Spinners and pulsing placeholders already say "loading" by their shape or accessible name, so they
- * hold still for a reader who asked for reduced motion.
- */
+/* Reusable primitives */
+
+/* Minimum 44×44px tap targets (spec §12). */
+.tap {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.card {
+  background-color: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+}
+
+/* Severity chip: color plus a glyph, so color is never the only signal. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--chip) 55%, transparent);
+  background: color-mix(in oklab, var(--chip) 14%, transparent);
+  color: var(--chip);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.125rem 0.5rem;
+}
+
+.chip-fatal {
+  --chip: var(--sev-fatal);
+}
+.chip-missable {
+  --chip: var(--sev-missable);
+}
+.chip-exclusive {
+  --chip: var(--sev-exclusive);
+}
+.chip-warning {
+  --chip: var(--sev-warning);
+}
+
+/* Vertical timeline spine between step cards. */
+.spine::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: -10px;
+  bottom: -10px;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--hairline) 12%,
+    var(--hairline) 88%,
+    transparent
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-pulse,
-  .animate-spin {
-    animation: none;
+  .smooth-scroll {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

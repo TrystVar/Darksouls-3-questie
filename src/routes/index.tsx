@@ -1,36 +1,261 @@
+/**
+ * Timeline (spec §10): the home page. Do-now panel, overall progress, the
+ * Missable/Warnings strips, then collapsible chapters with their steps on a
+ * vertical spine. Collapsed chapters don't render their cards (lazy render),
+ * the first incomplete chapter is marked “You are here”, and j/k/space drive
+ * the timeline by keyboard.
+ */
 import { createFileRoute } from "@tanstack/react-router";
-import { Link } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { questlines } from "../data/questlines";
+import { DoNowPanel } from "../components/DoNowPanel";
+import { OverallProgress, ProgressBar } from "../components/ProgressBar";
+import { StepCard } from "../components/StepCard";
+import { TimelineStrips } from "../components/TimelineStrips";
+import type { Step } from "../lib/model";
+import { scrollToStep, status, store, useProgress } from "../lib/store";
+import { useStepActions } from "../components/StepActions";
+import { ds3 } from "../lib/model";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({ component: TimelinePage });
 
-function Home() {
+/** Filter chips shared by the timeline quick bar and (later) the Settings page. */
+function FilterBar() {
+  const progress = useProgress();
+  const s = progress.settings;
+  const chips: [keyof typeof s, string][] = [
+    ["includeDlc", "Include DLC"],
+    ["includeOptional", "Include optional"],
+    ["hideCompleted", "Hide completed"],
+    ["showUnverified", "Show unverified"],
+  ];
   return (
-    <div className="mx-auto max-w-3xl p-8">
-      <h1 className="text-3xl font-semibold">Darksoul 3 Questie</h1>
-      <p className="mt-2 text-neutral-400">
-        Dark Souls 3 NPC questlines, tracked step by step. All data is bundled
-        with the site — no backend, no wiki-diving.
-      </p>
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Content filters">
+      {chips.map(([key, label]) => {
+        const value = s[key];
+        return (
+          <button
+            key={key}
+            type="button"
+            role="switch"
+            aria-checked={value}
+            onClick={() => store.updateSettings({ [key]: !value })}
+            className="tap rounded-full px-3 text-xs font-medium"
+            style={
+              value
+                ? {
+                    background: "color-mix(in oklab, var(--ember) 24%, transparent)",
+                    border: "1px solid var(--ember)",
+                    color: "var(--ink)",
+                  }
+                : { background: "transparent", border: "1px solid var(--edge)", color: "var(--muted)" }
+            }
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-        {questlines.map((questline) => (
-          <li key={questline.id}>
-            <Link
-              to="/questlines/$questlineId"
-              params={{ questlineId: questline.id }}
-              className="block h-full rounded-lg border border-neutral-800 p-4 transition-colors hover:border-neutral-500"
-            >
-              <h2 className="font-semibold">{questline.name}</h2>
-              <p className="mt-1 text-sm text-neutral-400">{questline.title}</p>
-              <p className="mt-3 text-xs text-neutral-500">
-                {questline.steps.length} steps · {questline.area}
-              </p>
-            </Link>
-          </li>
+function Chapter({
+  chapterId,
+  isCurrent,
+  defaultOpen,
+  selectedStepId,
+}: {
+  chapterId: string;
+  isCurrent: boolean;
+  defaultOpen: boolean;
+  selectedStepId?: string;
+}) {
+  const progress = useProgress();
+  const chapter = status.idx.chapterById.get(chapterId)!;
+  const [open, setOpen] = useState<boolean | null>(null);
+  const expanded = open ?? defaultOpen;
+  const counts = status.chapterProgress(chapterId, progress);
+  const visibleSteps = useMemo(
+    () =>
+      (status.idx.stepsByChapter.get(chapterId) ?? []).filter((s) => status.isVisible(s, progress)),
+    [chapterId, progress],
+  );
+  if (visibleSteps.length === 0) return null;
+
+  return (
+    <section
+      id={`chapter-${chapterId}`}
+      aria-labelledby={`chapter-${chapterId}-heading`}
+      className="scroll-mt-20"
+    >
+      <h2 id={`chapter-${chapterId}-heading`}>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          className="tap flex w-full items-center gap-3 rounded-lg px-1 text-left"
+          onClick={() => setOpen(!expanded)}
+        >
+          <span aria-hidden="true" className="text-lg" style={{ color: "var(--ember)" }}>
+            {expanded ? "▾" : "▸"}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="text-base font-semibold">{chapter.name}</span>
+              {chapter.kind === "optional" && (
+                <span className="rounded border border-edge px-1.5 py-0.5 text-xs text-faint">Optional</span>
+              )}
+              {chapter.kind === "dlc" && (
+                <span className="rounded border border-edge px-1.5 py-0.5 text-xs text-faint">DLC</span>
+              )}
+              {isCurrent && (
+                <span className="chip chip-warning">
+                  <span aria-hidden="true">◈</span> You are here
+                </span>
+              )}
+            </span>
+            {chapter.note && <span className="block truncate text-xs text-faint">{chapter.note}</span>}
+          </span>
+          <span className="w-24 shrink-0" aria-hidden="true">
+            <ProgressBar
+              counts={counts}
+              label={`${chapter.name} progress`}
+              showOptional={progress.settings.includeOptional}
+            />
+          </span>
+        </button>
+      </h2>
+      {expanded && (
+        <ol className="mt-2 ml-5 space-y-2 border-l-2 pl-5" style={{ borderColor: "var(--hairline)" }}>
+          {visibleSteps.map((step) => (
+            <li key={step.id} className="spine relative">
+              <StepCard step={step} selected={selectedStepId === step.id} />
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function TimelinePage() {
+  const progress = useProgress();
+  const { toggleStep } = useStepActions();
+  const currentChapterId = status.currentChapterId(progress);
+  const [selectedStepId, setSelectedStepId] = useState<string | undefined>(undefined);
+  const scrolledOnce = useRef(false);
+
+  const visibleStepIds = useMemo(
+    () => status.idx.stepsSorted.filter((s) => status.isVisible(s, progress)).map((s) => s.id),
+    [progress],
+  );
+
+  const goTo = useCallback((s: Step) => scrollToStep(s.id), []);
+
+  // Auto-scroll to the current chapter on load (can be disabled in Settings).
+  useEffect(() => {
+    if (scrolledOnce.current) return;
+    scrolledOnce.current = true;
+    if (!progress.settings.autoScroll || !currentChapterId) return;
+    try {
+      document
+        .getElementById(`chapter-${currentChapterId}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch {
+      // no document: no-op
+    }
+  }, [progress.settings.autoScroll, currentChapterId]);
+
+  // Keyboard: j/k next/previous visible step, space toggles the selected one.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (target?.closest('[role="dialog"], [role="radiogroup"]')) return;
+      if (visibleStepIds.length === 0) return;
+
+      if (e.key === "j" || e.key === "k") {
+        e.preventDefault();
+        setSelectedStepId((prev) => {
+          const i = prev ? visibleStepIds.indexOf(prev) : -1;
+          const next =
+            e.key === "j"
+              ? Math.min(i + 1, visibleStepIds.length - 1)
+              : Math.max(i - 1, 0);
+          const id = visibleStepIds[next];
+          if (id) scrollToStep(id);
+          return id;
+        });
+      } else if (e.key === " " && selectedStepId) {
+        e.preventDefault();
+        const step = status.idx.stepById.get(selectedStepId);
+        if (step) toggleStep(step);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [visibleStepIds, selectedStepId, toggleStep]);
+
+  const chapters = status.idx.chaptersSorted;
+
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-6 pb-24">
+      <header className="space-y-3">
+        <h1 className="text-xl font-semibold">{ds3.meta.title}</h1>
+        <FilterBar />
+        <OverallProgress />
+      </header>
+
+      <DoNowPanel onGoTo={goTo} />
+      <TimelineStrips onGoTo={goTo} />
+
+      <nav aria-label="Chapters" className="flex flex-wrap gap-1.5 text-xs">
+        {chapters.map((c) => (
+          <a
+            key={c.id}
+            href={`#chapter-${c.id}`}
+            className="rounded-full border border-edge px-2 py-0.5 text-muted"
+          >
+            {c.name}
+          </a>
         ))}
-      </ul>
+      </nav>
+
+      <div className="space-y-6">
+        {chapters.map((c) => (
+          <Chapter
+            key={c.id}
+            chapterId={c.id}
+            isCurrent={c.id === currentChapterId}
+            defaultOpen={c.id === currentChapterId}
+            selectedStepId={selectedStepId}
+          />
+        ))}
+      </div>
+
+      {/* Jump to current (floating) */}
+      {currentChapterId && (
+        <button
+          type="button"
+          className="tap fixed bottom-4 right-4 z-40 rounded-full border px-4 py-2 text-sm font-medium shadow-lg"
+          style={{
+            background: "var(--paper2)",
+            borderColor: "var(--ember)",
+            color: "var(--ember)",
+          }}
+          onClick={() => {
+            try {
+              document
+                .getElementById(`chapter-${currentChapterId}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch {
+              // no document: no-op
+            }
+          }}
+        >
+          <span aria-hidden="true">◈</span> Jump to current
+        </button>
+      )}
     </div>
   );
 }
