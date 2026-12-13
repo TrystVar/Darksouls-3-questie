@@ -7,17 +7,11 @@
 import { useState } from "react";
 
 import { TYPE_LABELS, TypeIcon } from "./icons";
+import { ConflictChips } from "./ConflictChips";
 import { RouteSelector } from "./RouteSelector";
 import type { Step } from "../lib/model";
 import { status, useProgress, useStore } from "../lib/store";
 import { useStepActions } from "./StepActions";
-
-const SEVERITY_GLYPH: Record<string, string> = {
-  fatal: "☠",
-  missable: "⌛",
-  exclusive: "⇄",
-  warning: "⚠",
-};
 
 /** Short label for a step, used in badges and dialogs: boss name or text. */
 export function stepName(step: Step): string {
@@ -37,7 +31,6 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
   const store = useStore();
   const { toggleStep } = useStepActions();
   const [showDeadline, setShowDeadline] = useState(false);
-  const [showConflicts, setShowConflicts] = useState(false);
 
   const done = status.isDone(step, progress);
   const blocked = status.blockedInfo(step, progress);
@@ -49,9 +42,6 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
   const decisionGroup = status.idx.routeGroupById
     ? [...status.idx.routeGroupById.values()].find((g) => g.decision_step === step.id)
     : undefined;
-  const conflicts = (step.conflicts ?? [])
-    .map((cid) => status.idx.conflictById.get(cid))
-    .filter((c) => !!c);
 
   const firstUnmet = (step.requires ?? []).find((reqId) => {
     const req = status.idx.stepById.get(reqId);
@@ -184,52 +174,7 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
           )}
 
           {/* conflict chips → inline expandable panel (§8) */}
-          {conflicts.length > 0 && (
-            <div className="mt-2">
-              <div className="flex flex-wrap gap-1.5">
-                {conflicts.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-expanded={showConflicts}
-                    className={`chip chip-${c.severity}`}
-                    onClick={() => setShowConflicts((v) => !v)}
-                  >
-                    <span aria-hidden="true">{SEVERITY_GLYPH[c.severity] ?? "●"}</span> {c.title}
-                  </button>
-                ))}
-              </div>
-              {showConflicts && (
-                <div className="mt-1.5 space-y-3 rounded-lg border border-hairline bg-paper2/60 p-2.5 text-xs">
-                  {conflicts.map((c) => (
-                    <div key={c.id}>
-                      <p className="font-semibold">
-                        <span className={`chip chip-${c.severity} mr-1.5`}>
-                          <span aria-hidden="true">{SEVERITY_GLYPH[c.severity] ?? "●"}</span> {c.severity}
-                        </span>
-                        {c.title}
-                      </p>
-                      <p className="mt-1">{c.description}</p>
-                      <p className="mt-1">
-                        <span className="font-medium">Resolution:</span> {c.resolution}
-                      </p>
-                      {c.affects.length > 0 && (
-                        <p className="mt-1 text-faint">
-                          Affects:{" "}
-                          {c.affects
-                            .map((qid) => status.idx.questById.get(qid)?.title ?? qid)
-                            .join(", ")}
-                        </p>
-                      )}
-                      {c.confidence && (
-                        <p className="mt-1 text-faint">Unverified detail (confidence: {c.confidence}).</p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          <ConflictChips conflictIds={step.conflicts} />
 
           {/* locked / blocked hints (§7) */}
           {blocked.blocked && !done && (

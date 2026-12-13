@@ -15,7 +15,10 @@ const BASE_PATH = "/Darksoul-3-questie";
 export default defineConfig({
   base: `${BASE_PATH}/`,
   plugins: [
-    tanstackRouter(),
+    tanstackRouter({
+      // Test files inside src/routes are not routes.
+      routeFileIgnorePattern: "\\.test\\.",
+    }),
     tailwindcss(),
     react(),
     {

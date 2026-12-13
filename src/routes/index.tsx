@@ -17,7 +17,12 @@ import { scrollToStep, status, store, useProgress } from "../lib/store";
 import { useStepActions } from "../components/StepActions";
 import { ds3 } from "../lib/model";
 
-export const Route = createFileRoute("/")({ component: TimelinePage });
+export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { step?: string } => ({
+    step: typeof search.step === "string" ? search.step : undefined,
+  }),
+  component: TimelinePage,
+});
 
 /** Filter chips shared by the timeline quick bar and (later) the Settings page. */
 function FilterBar() {
@@ -140,9 +145,11 @@ function Chapter({
 function TimelinePage() {
   const progress = useProgress();
   const { toggleStep } = useStepActions();
+  const { step: stepParam } = Route.useSearch();
   const currentChapterId = status.currentChapterId(progress);
   const [selectedStepId, setSelectedStepId] = useState<string | undefined>(undefined);
   const scrolledOnce = useRef(false);
+  const lastScrolledStep = useRef<string | null>(null);
 
   const visibleStepIds = useMemo(
     () => status.idx.stepsSorted.filter((s) => status.isVisible(s, progress)).map((s) => s.id),
@@ -151,10 +158,32 @@ function TimelinePage() {
 
   const goTo = useCallback((s: Step) => scrollToStep(s.id), []);
 
+  // Deep links (/?step=<id>): expand the step's chapter, select and scroll to
+  // it. The card may mount a frame or two after the chapter opens, so retry a
+  // few animation frames before giving up.
+  useEffect(() => {
+    if (!stepParam || lastScrolledStep.current === stepParam) return;
+    lastScrolledStep.current = stepParam;
+    setSelectedStepId(stepParam);
+    let attempts = 0;
+    let raf = 0;
+    const tryScroll = () => {
+      const el = document.getElementById(`step-${stepParam}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (attempts++ < 10) raf = requestAnimationFrame(tryScroll);
+    };
+    tryScroll();
+    return () => cancelAnimationFrame(raf);
+  }, [stepParam]);
+
   // Auto-scroll to the current chapter on load (can be disabled in Settings).
   useEffect(() => {
     if (scrolledOnce.current) return;
     scrolledOnce.current = true;
+    if (stepParam) return; // deep link scroll handled above
     if (!progress.settings.autoScroll || !currentChapterId) return;
     try {
       document
@@ -163,7 +192,7 @@ function TimelinePage() {
     } catch {
       // no document: no-op
     }
-  }, [progress.settings.autoScroll, currentChapterId]);
+  }, [progress.settings.autoScroll, currentChapterId, stepParam]);
 
   // Keyboard: j/k next/previous visible step, space toggles the selected one.
   useEffect(() => {
@@ -227,7 +256,10 @@ function TimelinePage() {
             key={c.id}
             chapterId={c.id}
             isCurrent={c.id === currentChapterId}
-            defaultOpen={c.id === currentChapterId}
+            defaultOpen={
+              c.id === currentChapterId ||
+              (!!stepParam && (status.idx.stepsByChapter.get(c.id) ?? []).some((s) => s.id === stepParam))
+            }
             selectedStepId={selectedStepId}
           />
         ))}
