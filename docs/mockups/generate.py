@@ -870,6 +870,401 @@ try { render(); } catch (e) { /* static content stands */ }
 """
 
 
+# ================================================================ STEP CARD GALLERY (issue #27)
+
+route_labels = {}
+for _g in SRC['route_groups']:
+    for _o in _g['options']:
+        route_labels[_o['id']] = _o['label']
+
+TYPE_ORDER = ['reach', 'talk', 'collect', 'give', 'buy', 'use', 'kill', 'boss',
+              'summon', 'reload', 'choice', 'checkpoint', 'reward', 'info', 'ending']
+_first_of_type = {}
+for _s in SRC['steps']:
+    _first_of_type.setdefault(_s['type'], _s)
+TYPE_EXAMPLES = [_first_of_type[t] for t in TYPE_ORDER]
+
+# one real example per rendered state
+EX_DONE = 'boss.iudex_gundyr'
+EX_LOCKED = 'reach.firelink_shrine'
+EX_BLOCKED = 'ending.d'
+EX_ATRISK = EX_MISSED = 'yoel_yuria.02'
+EX_COUNTED = 'yoel_yuria.02'
+EX_BOSS = 'boss.abyss_watchers'
+EX_BOSS_OPT = 'boss.curse_rotted_greatwood'
+EX_BADGES = 'anri_horace.13'
+EX_EXPAND = 'yoel_yuria.02'
+EX_MOBILE = 'greirat.05'
+
+
+STEPCARD_CSS = """
+.gwrap{display:flex;flex-direction:column;gap:44px;width:100%;max-width:920px;animation:rise .5s ease}
+.gh2{font-family:'Cinzel Decorative','Cinzel',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;font-size:1.05rem;color:var(--gold);margin:0 0 4px;position:relative;z-index:1}
+.gnote{color:var(--pg-muted);font-style:italic;margin:0 0 16px;font-size:1.08rem;position:relative;z-index:1}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.tcell{background:linear-gradient(170deg,var(--paper2),var(--paper));border:1px solid var(--edge);padding:16px 18px;color:var(--ink);box-shadow:0 3px 10px var(--shadow);position:relative;z-index:1}
+.tcell .tic{color:var(--ember);font-size:1.5rem}
+.tcell .tl2{font-family:'Cinzel',Georgia,serif;font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);display:block;margin:4px 0 6px}
+.tcell p{margin:0;color:var(--muted);font-size:1.02rem;line-height:1.5}
+.tline{position:relative;padding-left:34px;display:flex;flex-direction:column;gap:22px}
+.tline::before{content:"";position:absolute;left:54px;top:12px;bottom:12px;width:1px;background:var(--edge2);opacity:.5}
+.statecap{font-family:'Cinzel',Georgia,serif;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--pg-faint);margin:2px 0 -8px;padding-left:64px}
+.scard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:20px;background:linear-gradient(170deg,var(--paper2),var(--paper) 70%);border:1px solid var(--edge);padding:20px 24px;color:var(--ink);box-shadow:0 3px 10px var(--shadow),0 10px 26px var(--shadow);position:relative;z-index:1}
+.scard.boss{padding:30px 28px;border-color:var(--edge2)}
+.scard.boss .stext{font-size:1.35rem;font-weight:600;font-family:'Cinzel',Georgia,serif;letter-spacing:.04em}
+.scard.boss .sic{color:var(--gold);font-size:1.9rem}
+.scard.isdone .stext{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--edge2)}
+.scard.locked{opacity:.55}
+.scard.locked .cbtn{border-style:dashed}
+.cbtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--ember);background:rgba(255,255,255,.45);color:var(--ember);font-size:1.25rem;cursor:pointer;transition:all .2s;justify-self:start}
+.cbtn:hover{background:rgba(80,130,165,.14);border-color:var(--ink);color:var(--ink)}
+.cbtn.checked{background:var(--ok);border-color:var(--ok);color:#f4ecd8}
+.cbtn.bossc{border-color:var(--gold);color:var(--gold)}
+.cmain{min-width:0}
+.chead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sic{color:var(--ember);font-size:1.3rem}
+.scard.boss .sic{font-size:1.9rem}
+.clab{font-family:'Cinzel',Georgia,serif;font-size:.74rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.stext{margin:6px 0 0;color:var(--ink);font-size:1.12rem;line-height:1.55}
+.sneeds{color:var(--faint);font-style:italic;margin:6px 0 0;font-size:1rem}
+.sneeds a{color:var(--ember)}
+.sblocked{margin:8px 0 0;color:var(--exclusive);font-size:1rem}
+.hwarn{color:var(--amber);margin:8px 0 0;font-size:1.02rem}
+.mbanner{margin:12px -24px -20px;background:rgba(138,58,58,.14);border-top:1px solid var(--red);color:#f2c9c9;padding:12px 24px 14px;font-size:1.02rem}
+.scard.boss .mbanner{margin:16px -28px -30px}
+.scount{display:inline-flex;align-items:center;gap:12px;margin-top:10px}
+.scount button{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge2);background:rgba(255,255,255,.5);color:var(--gold);font-size:1.2rem;cursor:pointer}
+.scount button:hover{border-color:var(--ink);color:var(--ink)}
+.scount output{font-size:1.3rem;color:var(--ink);font-family:'Cinzel',Georgia,serif}
+.sbadge{font-family:'Cinzel',Georgia,serif;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;border:1px solid var(--edge2);color:var(--muted);padding:3px 10px;white-space:nowrap}
+.sbadge.sb-opt{border-color:var(--gold);color:var(--gold)}
+.sbadge.sb-route{border-color:var(--ember);color:var(--ember)}
+.sbadge.sb-unverified{border-color:var(--missable);color:var(--missable);border-style:dashed}
+.sbadge.sb-reward{border-color:var(--ok);color:var(--ok)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-family:'Cinzel',Georgia,serif;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;border:none;padding:6px 13px;cursor:pointer;color:#f4ecd8}
+.chip-fatal{background:var(--red)}.chip-missable{background:var(--missable)}.chip-exclusive{background:var(--exclusive)}.chip-warning{background:var(--warning)}
+.confpanel{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px;display:grid;gap:8px}
+.confpanel p{margin:0;font-size:1.02rem;color:var(--muted)}
+.confpanel .t{color:var(--ink);font-size:1.12rem}
+.confpanel .q{color:var(--ember)}
+.annot{border-left:2px solid var(--pg-ember);background:rgba(95,168,208,.08);padding:12px 18px;color:var(--pg-muted);font-size:1.02rem;font-style:italic;margin-top:14px}
+.annot b{color:var(--pg-ink);font-style:normal}
+.phone{width:390px;max-width:100%;border:1px solid var(--hairline);border-radius:20px;padding:18px 14px;background:rgba(0,0,0,.22);margin:0 auto}
+.phone .scard{box-shadow:none}
+.phonegrid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:900px){.phonegrid{grid-template-columns:1fr}.tline::before{left:38px}.statecap{padding-left:0}}
+"""
+
+
+def step_conflicts(sid):
+    s = step_by_id[sid]
+    out = []
+    for cid in s.get('conflicts') or []:
+        c = conf_by_id[cid]
+        affects = ', '.join('<span class="q">' + esc(quest_by_id[q]['title']) + '</span>'
+                            for q in c.get('affects') or [])
+        note = (' <em>(unverified detail — sources disagree)</em>' if c.get('confidence')
+                else '')
+        out.append((c, affects, note))
+    return out
+
+
+def scard(sid, state='', count_now=None, caption=None, panel_open=False,
+          show_chips=True, mobile=False):
+    s = step_by_id[sid]
+    cls = ['scard']
+    checked = ''
+    if state == 'done':
+        cls.append('isdone'); checked = ' checked'
+    elif state == 'locked':
+        cls.append('locked')
+    elif state == 'boss':
+        cls.append('boss')
+    if s['type'] == 'boss':
+        cls.append('boss')
+    inner = []
+    badges = []
+    if s.get('optional'):
+        badges.append('<span class="sbadge sb-opt">Optional</span>')
+    if s.get('route'):
+        badges.append('<span class="sbadge sb-route">' + esc(route_labels[s['route']]) + '</span>')
+    if s.get('confidence'):
+        badges.append('<span class="sbadge sb-unverified" title="This detail was not fully verified; sources disagree.">Unverified detail</span>')
+    if s.get('reward'):
+        badges.append('<span class="sbadge sb-reward">Reward — ' + esc(s['reward']) + '</span>')
+    char = charname.get(s.get('character'))
+    head = ('<div class="chead"><span class="sic">' + ICONS[s['type']] + '</span>'
+            '<span class="clab">' + TYPE_LABEL[s['type']]
+            + (' · ' + esc(char) if char else '') + '</span>' + ''.join(badges) + '</div>')
+    inner.append(head)
+    inner.append('<p class="stext">' + esc(s['text']) + '</p>')
+    if state == 'locked':
+        req = step_by_id[s['requires'][0]]
+        inner.append('<p class="sneeds">Needs: <a href="#sc-' + req['id'] + '">' + esc(req['text']) + '</a></p>')
+    if state == 'blocked':
+        inner.append('<p class="sblocked">&#10022; Blocked — needs Route 1: marry Anri (Ending D). '
+                     'Its requirements hide with the unselected route.</p>')
+    if state == 'atrisk':
+        dl = s['deadline']
+        inner.append('<p class="hwarn">&#8987; Do before: Defeat the Abyss Watchers — '
+                     + esc(dl['reason']) + '</p>')
+    if state == 'missed':
+        dl = s['deadline']
+        inner.append('<p class="hwarn">&#10007; Missed — ' + esc(dl['reason']) + '</p>')
+        inner.append('<div class="mbanner">The Abyss Watchers are already dead, so Yoel '
+                     'dies and Yuria never appears. You can still try, but this path '
+                     'is very likely closed.</div>')
+    if s.get('count'):
+        n = count_now if count_now is not None else 0
+        inner.append('<div class="scount" data-count-for="' + sid + '">'
+                     '<button data-bump="-1" aria-label="Decrease counter">&#8722;</button>'
+                     '<output id="cnt-' + sid + '">' + str(n) + '/' + str(s['count']) + '</output>'
+                     '<button data-bump="1" aria-label="Increase counter">+</button></div>')
+    chips = ''
+    if show_chips and s.get('conflicts'):
+        chips = '<div class="chips">' + ''.join(
+            '<button class="chip chip-' + c['severity'] + '" data-toggle="cp-' + sid
+            + '" aria-expanded="' + str(panel_open).lower() + '">' + c['severity'] + '</button>'
+            for c, _a, _n in step_conflicts(sid)) + '</div>'
+    panel = ''
+    if show_chips and s.get('conflicts'):
+        rows = []
+        for c, affects, note in step_conflicts(sid):
+            rows.append('<p class="t"><strong>' + esc(c['title']) + '</strong></p>'
+                        '<p>' + esc(c['description']) + note + '</p>'
+                        '<p><strong>Resolution:</strong> ' + esc(c['resolution']) + '</p>'
+                        '<p>Affects: ' + affects + '</p>')
+        panel = ('<div class="confpanel" id="cp-' + sid + '"' + ('' if panel_open else ' hidden') + '>'
+                 + ''.join(rows) + '</div>')
+    cap = ('<p class="statecap">' + esc(caption) + '</p>') if caption else ''
+    return (cap + '<article class="' + ' '.join(cls) + '" id="sc-' + s['id'] + '">'
+            '<button class="cbtn' + checked + (' bossc' if s['type'] == 'boss' else '')
+            + '" data-check="' + s['id'] + '" aria-label="Complete: '
+            + esc(s['text'])[:60] + '">&#10003;</button>'
+            '<div class="cmain">' + ''.join(inner) + chips + panel + '</div></article>')
+
+
+def stepcard_body_html():
+    type_cells = ''.join(
+        '<div class="tcell"><span class="tic">' + ICONS[s['type']] + '</span>'
+        '<span class="tl2">' + TYPE_LABEL[s['type']] + '</span><p>' + esc(s['text']) + '</p></div>'
+        for s in TYPE_EXAMPLES)
+    at = step_by_id[EX_ATRISK]['deadline']['reason']
+    return f"""
+    <div class="gwrap">
+      <section><h2 class="gh2">The fourteen types</h2>
+        <p class="gnote">One real step per type, straight from the data. Unknown types fall back to the info glyph and still show their text.</p>
+        <div class="tgrid">{type_cells}</div>
+      </section>
+      <section><h2 class="gh2">Every state</h2>
+        <p class="gnote">The same card language across all states. Locked steps stay dimmed in place; missed steps stay visible with a red banner — never hidden.</p>
+        <div class="tline">
+          {scard('greirat.01', caption='1 · default — available now')}
+          {scard(EX_DONE, state='done', caption='2 · completed')}
+          {scard(EX_LOCKED, state='locked', caption='3 · locked — dimmed, tap “Needs” to jump to the requirement')}
+          {scard(EX_BLOCKED, state='blocked', caption='4 · blocked — a requirement hides with the unselected route')}
+          {scard(EX_ATRISK, state='atrisk', caption='5 · at-risk — amber, the deadline step is not done yet')}
+          {scard(EX_MISSED, state='missed', caption='6 · missed — red badge + inline banner')}
+        </div>
+      </section>
+      <section><h2 class="gh2">Boss variant</h2>
+        <p class="gnote">Boss cards are taller and gold-edged; the optional boss carries its badge.</p>
+        <div class="tline">{scard(EX_BOSS, caption='boss — larger card')}{scard(EX_BOSS_OPT, caption='optional boss')}</div>
+      </section>
+      <section><h2 class="gh2">Counted step</h2>
+        <p class="gnote">“Draw out true strength” five times. It completes only at 5 / 5 and the counter persists.</p>
+        <div class="tline">{scard(EX_COUNTED, count_now=2, caption='counter — 2 / 5')}</div>
+      </section>
+      <section><h2 class="gh2">Badges</h2>
+        <p class="gnote">Route, reward and unverified badges on real steps. Character names ride along in the type label.</p>
+        <div class="tline">{scard(EX_BADGES, caption='route + reward + character')}{scard('orbeck.02', caption='unverified detail (low confidence)')}</div>
+      </section>
+      <section><h2 class="gh2">Inline expansion</h2>
+        <p class="gnote">Conflict and deadline details open <em>on the card, in the timeline</em> — no modal, no drawer, the scroll position never moves.</p>
+        <div class="tline">
+          {scard(EX_EXPAND, state='atrisk', panel_open=False, caption='collapsed — chips + amber deadline badge')}
+          {scard(EX_EXPAND, state='atrisk', panel_open=True, caption='expanded — title, description, resolution, affected quests')}
+        </div>
+      </section>
+      <section><h2 class="gh2">Mobile — one thumb, 44 × 44 targets</h2>
+        <p class="gnote">Phone held next to a controller: the checkbox sits on the left edge, every control is at least 44 × 44 px.</p>
+        <div class="phonegrid">
+          <div class="phone">{scard(EX_MOBILE, mobile=True)}{scard(EX_COUNTED, count_now=2, show_chips=False)}</div>
+          <div>
+            <div class="annot"><b>Checkbox — 44 × 44 px.</b> Primary control, anchored on the left edge for a right thumb; label and full text sit in the tap-safe area beside it.</div>
+            <div class="annot"><b>Counter buttons — 44 × 44 px each, 12 px apart.</b> No target smaller than the checkbox anywhere on the card.</div>
+            <div class="annot"><b>Reach.</b> Cards never exceed 390 px wide; badges wrap instead of shrinking; hit areas are padded, only the glyphs are small.</div>
+          </div>
+        </div>
+      </section>
+    </div>"""
+
+
+STEPCARD_JS = """
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bump]');
+  if (b) {
+    const wrap = b.parentElement, out = wrap.querySelector('output');
+    const [m, x] = out.textContent.split('/').map(Number);
+    const n = Math.max(0, Math.min(x, m + Number(b.dataset.bump)));
+    out.textContent = n + '/' + x;
+    const card = wrap.closest('.scard');
+    card.classList.toggle('isdone', n >= x);
+    return;
+  }
+  const c = e.target.closest('[data-check]');
+  if (c) { c.classList.toggle('checked'); c.closest('.scard').classList.toggle('isdone'); return; }
+  const t = e.target.closest('[data-toggle]');
+  if (t) {
+    const p = document.getElementById(t.dataset.toggle);
+    p.hidden = !p.hidden;
+    t.setAttribute('aria-expanded', String(!p.hidden));
+  }
+});
+try { journey(); } catch (e) { /* static content stands */ }
+"""
+
+
+# ================================================================ DIALOGS & ROUTE SELECTOR (issue #29)
+
+deadline_steps_before_watchers = [
+    s for s in SRC['steps'] if (s.get('deadline') or {}).get('before') == 'boss.abyss_watchers']
+route2_done_steps = ['anri_horace.05', 'anri_horace.06', 'anri_horace.07', 'anri_horace.09']
+anri_group = next(g for g in SRC['route_groups'] if g['id'] == 'anri_routes')
+anri_exclusive = conf_by_id['anri_routes']
+
+DIALOGS_CSS = """
+.gwrap{display:flex;flex-direction:column;gap:44px;width:100%;max-width:920px;animation:rise .5s ease}
+.gh2{font-family:'Cinzel Decorative','Cinzel',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;font-size:1.05rem;color:var(--gold);margin:0 0 4px;position:relative;z-index:2}
+.gnote{color:var(--pg-muted);font-style:italic;margin:0 0 16px;font-size:1.08rem;position:relative;z-index:2}
+.rbtn{font-family:'Cinzel',Georgia,serif;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;background:transparent;border:1px solid var(--edge2);color:var(--muted);padding:12px 18px;cursor:pointer;transition:all .2s;min-height:44px}
+.rbtn:hover{border-color:var(--ink);color:var(--ink)}
+.rbtn.on{background:var(--gold);border-color:var(--gold);color:#f4ecd8}
+.rsel{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ph{border:1px dashed var(--edge2);background:rgba(255,255,255,.25);padding:18px 22px;color:var(--muted);font-style:italic;margin-top:14px}
+.dstage{position:relative;background:rgba(4,10,18,.55);border:1px solid var(--hairline);padding:70px 34px;display:grid;place-items:center;overflow:hidden}
+.dstage .ghost{position:absolute;left:26px;right:26px;top:22px;display:flex;flex-direction:column;gap:10px;opacity:.35;pointer-events:none}
+.dstage .ghost i{display:block;height:12px;background:var(--pg-faint);border-radius:2px}
+.dstage .ghost i:nth-child(2){width:86%}.dstage .ghost i:nth-child(3){width:60%}.dstage .ghost i:nth-child(4){width:74%}
+.dlg{background:linear-gradient(170deg,var(--paper2),var(--paper) 70%);border:1px solid var(--edge);padding:26px 30px;color:var(--ink);box-shadow:0 6px 18px var(--shadow),0 20px 50px var(--shadow);max-width:600px;width:100%;position:relative;z-index:1}
+.dlg h3{font-family:'Cinzel',Georgia,serif;letter-spacing:.12em;text-transform:uppercase;font-size:1rem;color:var(--gold);margin:0 0 10px}
+.dlg p{margin:0 0 10px;color:var(--muted);font-size:1.05rem}
+.dlist{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:10px}
+.dlist li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;color:var(--ink);font-size:1.02rem}
+.dlist li .ic{color:var(--missable)}
+.dlist li small{display:block;color:var(--muted);font-style:italic}
+.drow{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.dbtn{font-family:'Cinzel',Georgia,serif;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;background:transparent;border:1px solid var(--edge2);color:var(--ink);padding:12px 20px;cursor:pointer;min-height:44px;transition:all .2s}
+.dbtn:hover{border-color:var(--ink);background:rgba(46,90,122,.08)}
+.dbtn.solid{background:var(--gold);border-color:var(--gold);color:#f4ecd8}
+.dbtn.solid:hover{background:var(--edge2);border-color:var(--edge2)}
+.dbtn.danger{border-color:var(--red);color:#f2c9c9}
+.dbtn.danger:hover{background:rgba(138,58,58,.12)}
+.annot{border-left:2px solid var(--pg-ember);background:rgba(95,168,208,.08);padding:12px 18px;color:var(--pg-muted);font-size:1.02rem;font-style:italic;margin-top:14px;position:relative;z-index:2}
+.annot b{color:var(--pg-ink);font-style:normal}
+.klist{display:grid;gap:12px;margin:0;padding:0;list-style:none;position:relative;z-index:1}
+.klist li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding-bottom:12px;border-bottom:1px solid var(--hairline);color:var(--pg-muted);font-size:1.02rem}
+.klist .k{font-family:'Cinzel',Georgia,serif;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);padding-top:4px}
+.klist b{color:var(--pg-ink);font-weight:600}
+.phone{width:390px;max-width:100%;border:1px solid var(--hairline);border-radius:20px;padding:14px;background:rgba(0,0,0,.22);margin:0 auto}
+.phonegrid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:900px){.phonegrid{grid-template-columns:1fr}.dstage{padding:44px 16px}}
+"""
+
+
+def deadline_list_html():
+    rows = []
+    for s in deadline_steps_before_watchers:
+        rows.append('<li><span class="ic">&#8987;</span><span>' + esc(s['text'])
+                    + '<small>' + esc(s['deadline']['reason']) + '</small></span></li>')
+    return ''.join(rows)
+
+
+def route2_list_html():
+    return ''.join(
+        '<li><span class="ic">&#10003;</span><span>' + esc(step_by_id[sid]['text'])
+        + '<small>completed — hides with Route 2</small></span></li>'
+        for sid in route2_done_steps)
+
+
+def dialogs_body_html():
+    return f"""
+    <div class="gwrap">
+      <section><h2 class="gh2">Route selector — at the decision step</h2>
+        <p class="gnote">A segmented control on the choice step itself. Anri&rsquo;s steps stay hidden until a route is picked; the exclusivity conflict rides on the card.</p>
+        <div class="dlg"><h3>Choose Anri&rsquo;s route</h3>
+          <p>Route 1 (marry, enables Ending&nbsp;D) or Route 2 (kill Aldrich together) — mutually exclusive.</p>
+          <div class="rsel"><button class="rbtn">Route 1: marry Anri (Ending&nbsp;D)</button><button class="rbtn on">Route 2: kill Aldrich together</button></div>
+          <p style="margin-top:12px"><button class="chip chip-exclusive">exclusive</button></p>
+          <div class="confpanel"><p class="t"><strong>{esc(anri_exclusive['title'])}</strong></p>
+            <p>{esc(anri_exclusive['description'])}</p>
+            <p><strong>Resolution:</strong> {esc(anri_exclusive['resolution'])}</p></div>
+        </div>
+        <div class="ph">Route not chosen yet — Anri&rsquo;s steps appear once you pick her route.</div>
+        <div class="annot"><b>While unset:</b> routed steps are hidden and a dashed placeholder sits where the decision step is. Requirements that hide with the unselected route mark their dependents <em>Blocked</em> (e.g. Ending&nbsp;D under Route&nbsp;2).</div>
+      </section>
+      <section><h2 class="gh2">Deadline confirmation</h2>
+        <p class="gnote">Ticking the Abyss Watchers while these three are unfinished would lock them out — confirm once, list everything at stake.</p>
+        <div class="dstage"><div class="ghost"><i></i><i></i><i></i><i></i></div>
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dl1">
+            <h3 id="dl1">Completing this may lock you out of&hellip;</h3>
+            <p>Defeat the Abyss Watchers — three quests have steps that end when the Watchers die:</p>
+            <ul class="dlist">{deadline_list_html()}</ul>
+            <div class="drow"><button class="dbtn">Cancel</button><button class="dbtn solid">Complete anyway</button></div>
+          </div>
+        </div>
+      </section>
+      <section><h2 class="gh2">Route-switch confirmation</h2>
+        <p class="gnote">Switching Anri from Route 2 to Route 1 after progress — the completed Route 2 steps are listed and stay recorded but hidden.</p>
+        <div class="dstage"><div class="ghost"><i></i><i></i><i></i><i></i></div>
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dl2">
+            <h3 id="dl2">Switch Anri&rsquo;s route?</h3>
+            <p>You have completed steps on Route&nbsp;2 that hide when you switch:</p>
+            <ul class="dlist">{route2_list_html()}</ul>
+            <div class="drow"><button class="dbtn">Keep Route 2</button><button class="dbtn solid">Switch to Route 1</button></div>
+          </div>
+        </div>
+      </section>
+      <section><h2 class="gh2">Reset confirmation</h2>
+        <p class="gnote">The only destructive action in the app; the destructive button is styled apart and is not the default focus.</p>
+        <div class="dstage"><div class="ghost"><i></i><i></i><i></i><i></i></div>
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dl3">
+            <h3 id="dl3">Reset all progress?</h3>
+            <p>Every tick, counter and route choice saved on this device will be cleared. This cannot be undone.</p>
+            <div class="drow"><button class="dbtn">Cancel</button><button class="dbtn danger">Reset everything</button></div>
+          </div>
+        </div>
+      </section>
+      <section><h2 class="gh2">Mobile — 390 px</h2>
+        <p class="gnote">Dialogs go full-bleed with a 16 px margin; buttons stack, stay 44 px tall and sit in the lower half of the sheet for the thumb.</p>
+        <div class="phonegrid">
+          <div class="phone"><div class="dstage" style="padding:34px 8px">
+            <div class="dlg"><h3>Completing this may lock you out of&hellip;</h3>
+              <p>Defeat the Abyss Watchers — three quests have steps that end when the Watchers die:</p>
+              <ul class="dlist">{deadline_list_html()}</ul>
+              <div class="drow"><button class="dbtn">Cancel</button><button class="dbtn solid">Complete anyway</button></div>
+            </div>
+          </div></div>
+          <div>
+            <div class="annot"><b>One column.</b> The locked-step list keeps its icon + text + reason rhythm at 390&nbsp;px; nothing truncates.</div>
+            <div class="annot"><b>Thumb zone.</b> Confirm / cancel stay at the bottom of the sheet — the destructive or committing action is always the last tab stop.</div>
+          </div>
+        </div>
+      </section>
+      <section><h2 class="gh2">Keyboard &amp; screen-reader flow</h2>
+        <p class="gnote">Annotations carried into implementation (Stage&nbsp;4 checklist).</p>
+        <div class="panel"><ul class="klist">
+          <li><span class="k">Focus trap</span><span>Every dialog is <b>role=&ldquo;dialog&rdquo; aria-modal=&ldquo;true&rdquo;</b>; Tab cycles inside it and focus returns to the trigger button on close.</span></li>
+          <li><span class="k">Initial focus</span><span>Focus lands on the <b>safe</b> button (Cancel / Keep current), never on the committing one. <b>Esc</b> always cancels.</span></li>
+          <li><span class="k">Announcements</span><span>The Do-now panel is <b>aria-live=&ldquo;polite&rdquo;</b> so completing a step announces the new objectives; missed banners are announced assertively once.</span></li>
+          <li><span class="k">Expanded panels</span><span>Conflict chips are buttons with <b>aria-expanded</b> and own the panel that opens inline beneath them — no focus loss, no scroll jump.</span></li>
+          <li><span class="k">Route radio</span><span>The segmented control is a <b>radiogroup</b> (arrow keys switch options); the placeholder is aria-disabled with an explanatory label.</span></li>
+        </ul></div>
+      </section>
+    </div>"""
+
+
 # ==================================================================== output
 write('mockup-d-quests.html', shell(
     'Mockup D \u2014 Quest Log \u00b7 Focus', 'Quests',
@@ -894,5 +1289,17 @@ write('mockup-d-settings.html', shell(
     'Preferences \u00b7 your journey, your rules', 'Settings',
     'Filters, route defaults, and your progress \u2014 kept on this device.',
     SETTINGS_CSS, settings_body_html(), SETTINGS_JS))
+
+write('mockup-d-stepcard.html', shell(
+    'Mockup D \u2014 StepCard \u00b7 Focus', 'StepCard',
+    'Component \u00b7 one card, every state', 'The Step Card',
+    'All fourteen types, every state, the boss variant, counters and the inline conflict panel \u2014 real steps from the data.',
+    STEPCARD_CSS, stepcard_body_html(), STEPCARD_JS))
+
+write('mockup-d-dialogs.html', shell(
+    'Mockup D \u2014 Dialogs \u00b7 Focus', 'Dialogs',
+    'Overlays \u00b7 ask before the point of no return', 'Dialogs &amp; Route Selector',
+    'Deadline and route-switch confirmations, the route selector, and the reset dialog \u2014 with keyboard and screen-reader flow.',
+    DIALOGS_CSS, dialogs_body_html(), ''))
 
 print('done')
