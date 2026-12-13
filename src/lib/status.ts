@@ -217,11 +217,17 @@ export function createStatus(d: Ds3Data) {
     return countProgress(idx.stepsSorted, progress);
   }
 
-  /** First incomplete route/filter-visible chapter — the "You are here" marker. */
+  /**
+   * First incomplete route/filter-visible chapter — the "You are here" marker.
+   * Info steps have no checkbox and can never be completed, so they must not
+   * pin the marker on a chapter the player has finished.
+   */
   function currentChapterId(progress: Progress): string | undefined {
     for (const chapter of idx.chaptersSorted) {
       const steps = (idx.stepsByChapter.get(chapter.id) ?? []).filter(
-        (s) => isRouteVisible(s, progress) && isFilterVisible(s, progress) && !s.optional,
+        (s) =>
+          isRouteVisible(s, progress) && isFilterVisible(s, progress) &&
+          !s.optional && s.type !== "info",
       );
       if (steps.some((s) => !isDone(s, progress))) return chapter.id;
     }

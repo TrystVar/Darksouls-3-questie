@@ -204,6 +204,22 @@ describe("aggregations (spec §7)", () => {
     expect(st.currentChapterId(p)).toBe("cemetery_of_ash");
   });
 
+  test("current chapter ignores info steps, which can never be completed", () => {
+    // Complete every visible non-optional step through Catacombs of Smouldering
+    // Lake; the only one left there is the info step hawkwood.03, which has no
+    // checkbox — the marker must move on instead of staying pinned.
+    const p = defaultProgress();
+    for (const c of st.idx.chaptersSorted) {
+      for (const s of st.idx.stepsByChapter.get(c.id) ?? []) {
+        if (st.isRouteVisible(s, p) && st.isFilterVisible(s, p) && !s.optional && s.type !== "info") {
+          p.done[s.id] = true;
+        }
+      }
+      if (c.id === "catacombs_smouldering_lake") break;
+    }
+    expect(st.currentChapterId(p)).toBe("irithyll_of_the_boreal_valley");
+  });
+
   test("objectives pin at-risk steps to the top", () => {
     // complete everything up to abyss watchers except yoel_yuria.02
     const p = prog((x) => {
