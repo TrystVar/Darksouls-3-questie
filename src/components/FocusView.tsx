@@ -119,7 +119,7 @@ export function FocusView({
                 aria-current={active ? "true" : undefined}
                 disabled={!reachable}
                 onClick={() => setPinned(i)}
-                className="tap flex h-6 min-w-0 items-center justify-center border transition-colors"
+                className={`tap act flex h-6 min-w-0 items-center justify-center border ${active ? "dot-current" : ""}`}
                 style={{
                   width: 10,
                   minWidth: 10,
@@ -162,7 +162,7 @@ export function FocusView({
               aria-hidden="true"
             >
               <span
-                className="block h-full"
+                className="progress-fill block h-full"
                 style={{
                   width: `${counts.total ? (100 * counts.done) / counts.total : 0}%`,
                   background: "var(--gold)",
@@ -185,7 +185,7 @@ export function FocusView({
             {nextChapter && !nextLocked && (
               <button
                 type="button"
-                className="tap mt-6 rounded-lg border-2 px-8 text-sm font-semibold uppercase tracking-[0.24em]"
+                className="tap act mt-6 rounded-lg border-2 px-8 text-sm font-semibold uppercase tracking-[0.24em]"
                 style={{
                   borderColor: "var(--muted)",
                   outline: "1px solid var(--hairline)",
@@ -278,7 +278,7 @@ export function FocusView({
 function HeroCard({ step, fresh = false }: { step: Step; fresh?: boolean }) {
   const progress = useProgress();
   const store = useStore();
-  const { toggleStep } = useStepActions();
+  const { toggleStep, celebrate } = useStepActions();
 
   const character = step.character
     ? status.idx.characterById.get(step.character)?.name
@@ -288,6 +288,9 @@ function HeroCard({ step, fresh = false }: { step: Step; fresh?: boolean }) {
   const dlStatus = status.deadlineStatus(step, progress);
   const beforeStep = step.deadline ? status.idx.stepById.get(step.deadline.before) : undefined;
   const count = step.count != null ? (progress.counters[step.id] ?? 0) : null;
+  // Counters clamp in the store; aria-disabled keeps focus at the bound.
+  const atMin = count !== null && count <= 0;
+  const atMax = count !== null && step.count != null && count >= step.count;
   const showUnverified = progress.settings.showUnverified && step.confidence;
 
   const decisionGroup = status.idx.routeGroupById
@@ -357,7 +360,7 @@ function HeroCard({ step, fresh = false }: { step: Step; fresh?: boolean }) {
           >
             <button
               type="button"
-              className="tap rounded-full border text-xl leading-none"
+              className={`tap check-act rounded-full border text-xl leading-none ${atMin ? "opacity-40" : ""}`}
               style={{
                 width: 54,
                 height: 54,
@@ -365,7 +368,11 @@ function HeroCard({ step, fresh = false }: { step: Step; fresh?: boolean }) {
                 color: "var(--gold)",
               }}
               aria-label="Decrease count"
-              onClick={() => store.setCounter(step.id, count - 1)}
+              aria-disabled={atMin || undefined}
+              onClick={() => {
+                if (count === null || atMin) return;
+                store.setCounter(step.id, count - 1);
+              }}
             >
               −
             </button>
@@ -373,11 +380,14 @@ function HeroCard({ step, fresh = false }: { step: Step; fresh?: boolean }) {
               aria-label={`${count} of ${step.count}`}
               className="min-w-12 text-center text-2xl font-semibold tabular-nums"
             >
-              {count}/{step.count}
+              {/* Remounted on change so the number pops once. */}
+              <span key={count} className="num-pop">
+                {count}/{step.count}
+              </span>
             </output>
             <button
               type="button"
-              className="tap rounded-full border text-xl leading-none"
+              className={`tap check-act rounded-full border text-xl leading-none ${atMax ? "opacity-40" : ""}`}
               style={{
                 width: 54,
                 height: 54,
@@ -385,7 +395,14 @@ function HeroCard({ step, fresh = false }: { step: Step; fresh?: boolean }) {
                 color: "var(--gold)",
               }}
               aria-label="Increase count"
-              onClick={() => store.setCounter(step.id, count + 1)}
+              aria-disabled={atMax || undefined}
+              onClick={() => {
+                if (count === null || atMax) return;
+                const next = count + 1;
+                store.setCounter(step.id, next);
+                // Hitting the target is a completion like any other.
+                if (step.count != null && next >= step.count) celebrate(step);
+              }}
             >
               +
             </button>
@@ -396,7 +413,7 @@ function HeroCard({ step, fresh = false }: { step: Step; fresh?: boolean }) {
             role="checkbox"
             aria-checked={false}
             aria-label={`Complete “${stepName(step)}”`}
-            className="tap focus-check"
+            className="tap focus-check seal-beacon"
             style={{
               width: isBoss ? 110 : 92,
               height: isBoss ? 110 : 92,
@@ -464,7 +481,7 @@ function AlsoOpenPill({
     <button
       type="button"
       onClick={onFocus}
-      className={`focus-pill tap card rise flex w-full flex-col items-center gap-1.5 p-4 text-center`}
+      className="focus-pill tap card act rise flex w-full flex-col items-center gap-1.5 p-4 text-center"
     >
       <span className="text-xs font-semibold uppercase tracking-[0.26em] text-gold">
         {character ?? TYPE_LABELS[step.type] ?? step.type}
@@ -476,8 +493,12 @@ function AlsoOpenPill({
         <span className="text-sm text-muted">{shortText(step.text)}</span>
         {fresh && (
           <span
-            className="rounded-full border px-1.5 text-[0.65rem] font-semibold uppercase"
-            style={{ borderColor: "var(--gold)", color: "var(--gold)" }}
+            className="badge-new rounded-full border px-1.5 text-[0.65rem] font-semibold uppercase"
+            style={{
+              borderColor: "var(--vfx-gold)",
+              color: "var(--vfx-gold)",
+              background: "color-mix(in oklab, var(--vfx-gold) 14%, transparent)",
+            }}
           >
             new
           </span>

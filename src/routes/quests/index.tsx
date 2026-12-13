@@ -41,7 +41,7 @@ function CharacterChips({
             key={c.id}
             type="button"
             aria-pressed={on}
-            className="tap rounded-full px-2.5 text-xs font-medium"
+            className="tap act rounded-full px-2.5 text-xs font-medium"
             style={
               on
                 ? {
@@ -99,7 +99,7 @@ function QuestLogPage() {
         {characterFilter.length > 0 && (
           <button
             type="button"
-            className="text-xs text-muted underline underline-offset-2"
+            className="act text-xs text-muted underline underline-offset-2"
             onClick={() => setCharacterFilter([])}
           >
             Clear character filter ({characterFilter.length})
@@ -131,7 +131,7 @@ function QuestLogPage() {
                         <Link
                           to="/quests"
                           search={{ q: quest.id }}
-                          className="tap flex w-full flex-col gap-1 rounded-lg px-2 py-1.5 text-left"
+                          className="tap row-act flex w-full flex-col gap-1 px-2 py-1.5 text-left"
                           style={
                             active
                               ? {
@@ -157,7 +157,7 @@ function QuestLogPage() {
                               style={{ background: "color-mix(in oklab, var(--edge) 40%, transparent)" }}
                             >
                               <span
-                                className="block h-full"
+                                className="progress-fill block h-full"
                                 style={{ width: `${pct}%`, background: "var(--gold)" }}
                               />
                             </span>

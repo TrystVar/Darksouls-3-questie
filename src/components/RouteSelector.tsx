@@ -124,10 +124,13 @@ export function RouteSelector({ groupId, heading, allowNone = false }: RouteSele
             type="button"
             role="radio"
             aria-checked={noneSelected}
-            className="tap rounded-lg px-3 text-sm font-medium italic"
+            className="tap act inline-flex items-center gap-1.5 rounded-lg px-3 text-sm font-medium italic"
             style={optionStyle(noneSelected)}
             onClick={() => store.clearRoute(groupId)}
           >
+            <span aria-hidden="true" className="tick text-xs" data-done={noneSelected}>
+              ✓
+            </span>
             Not chosen
           </button>
         )}
@@ -139,10 +142,19 @@ export function RouteSelector({ groupId, heading, allowNone = false }: RouteSele
               type="button"
               role="radio"
               aria-checked={selected}
-              className="tap rounded-lg px-3 text-sm font-medium"
+              className="tap act inline-flex items-center gap-1.5 rounded-lg px-3 text-sm font-medium"
               style={optionStyle(selected)}
               onClick={() => pick(option.id)}
             >
+              {/* The chosen option carries a tick as well as its fill, so the
+                  state is not color-only. */}
+              <span
+                aria-hidden="true"
+                className="tick text-xs"
+                data-done={selected}
+              >
+                ✓
+              </span>
               {option.label}
             </button>
           );

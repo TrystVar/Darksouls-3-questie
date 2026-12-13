@@ -8,11 +8,13 @@
 import { useMemo, useState } from "react";
 
 import { TYPE_LABELS, TypeIcon } from "./icons";
+import { Collapse } from "./motion";
 import { stepName } from "./StepCard";
 import { status, useProgress } from "../lib/store";
 import type { Step } from "../lib/model";
 
-const MAX_SHOWN = 12;
+/** Rows shown before the “Show all” expander takes over (spec §7). */
+export const MAX_SHOWN = 12;
 
 function ObjectiveRow({ step, onGoTo }: { step: Step; onGoTo: (s: Step) => void }) {
   const progress = useProgress();
@@ -24,7 +26,7 @@ function ObjectiveRow({ step, onGoTo }: { step: Step; onGoTo: (s: Step) => void 
       <button
         type="button"
         onClick={() => onGoTo(step)}
-        className="tap flex w-full items-center gap-2.5 rounded-lg px-2 text-left"
+        className="tap row-act flex w-full items-center gap-2.5 px-2 text-left"
       >
         <span
           aria-hidden="true"
@@ -60,18 +62,25 @@ export function DoNowPanel({ onGoTo }: { onGoTo: (s: Step) => void }) {
   const [expanded, setExpanded] = useState(false);
   const objectives = useMemo(() => status.objectives(progress), [progress]);
 
-  const shown = expanded ? objectives : objectives.slice(0, MAX_SHOWN);
-  const hidden = objectives.length - shown.length;
+  const hidden = Math.max(0, objectives.length - MAX_SHOWN);
 
+  // Grouped by chapter over *all* objectives, so the rows past the cap can
+  // stay in their chapter when they are revealed: each row keeps a running
+  // offset and the ones from MAX_SHOWN on live in a Collapse.
   const byChapter = useMemo(() => {
-    const groups: { chapterId: string; steps: Step[] }[] = [];
-    for (const step of shown) {
+    const groups: { chapterId: string; steps: Step[]; start: number }[] = [];
+    objectives.forEach((step, i) => {
       const last = groups[groups.length - 1];
       if (last && last.chapterId === step.chapter) last.steps.push(step);
-      else groups.push({ chapterId: step.chapter, steps: [step] });
-    }
+      else groups.push({ chapterId: step.chapter, steps: [step], start: i });
+    });
     return groups;
-  }, [shown]);
+  }, [objectives]);
+
+  // Panels the expander reveals, for aria-controls.
+  const extraIds = byChapter
+    .filter((g) => g.steps.length > Math.max(0, MAX_SHOWN - g.start))
+    .map((g) => `donow-extra-${g.chapterId}`);
 
   return (
     <section
@@ -90,34 +99,58 @@ export function DoNowPanel({ onGoTo }: { onGoTo: (s: Step) => void }) {
         </p>
       ) : (
         <div className="mt-1">
-          {byChapter.map((g) => (
-            <div key={g.chapterId} className="mt-2">
+          {byChapter.map((g) => {
+            const split = Math.max(0, MAX_SHOWN - g.start);
+            const rows = g.steps.slice(0, split);
+            const extra = g.steps.slice(split);
+            const heading = (
               <p className="text-xs font-semibold uppercase tracking-wider text-faint">
                 {status.idx.chapterById.get(g.chapterId)?.name ?? g.chapterId}
               </p>
-              <ul className="mt-0.5">
-                {g.steps.map((s) => (
+            );
+            const list = (steps: Step[]) => (
+              <ul className="space-y-0.5">
+                {steps.map((s) => (
                   <ObjectiveRow key={s.id} step={s} onGoTo={onGoTo} />
                 ))}
               </ul>
-            </div>
-          ))}
+            );
+            // A chapter whose rows all sit past the cap travels with them into
+            // the expander, so no empty heading is left behind.
+            if (rows.length === 0) {
+              return (
+                <Collapse key={g.chapterId} id={`donow-extra-${g.chapterId}`} open={expanded}>
+                  <div className="mt-2">
+                    {heading}
+                    {list(extra)}
+                  </div>
+                </Collapse>
+              );
+            }
+            return (
+              <div key={g.chapterId} className="mt-2">
+                {heading}
+                {list(rows)}
+                {extra.length > 0 && (
+                  <Collapse id={`donow-extra-${g.chapterId}`} open={expanded}>
+                    <div className="mt-0.5">{list(extra)}</div>
+                  </Collapse>
+                )}
+              </div>
+            );
+          })}
           {hidden > 0 && (
             <button
               type="button"
-              className="tap mt-1 w-full rounded-lg text-sm font-medium underline underline-offset-4"
-              onClick={() => setExpanded(true)}
+              aria-expanded={expanded}
+              aria-controls={extraIds.join(" ")}
+              className="tap act mt-1 flex w-full items-center justify-center gap-2 rounded-lg text-sm font-medium underline underline-offset-4"
+              onClick={() => setExpanded(!expanded)}
             >
-              Show all {objectives.length} objectives
-            </button>
-          )}
-          {expanded && objectives.length > MAX_SHOWN && (
-            <button
-              type="button"
-              className="tap mt-1 w-full rounded-lg text-sm font-medium underline underline-offset-4"
-              onClick={() => setExpanded(false)}
-            >
-              Show fewer
+              {expanded ? "Show fewer" : `Show all ${objectives.length} objectives`}
+              <span className="chev" data-open={expanded} aria-hidden="true">
+                ▸
+              </span>
             </button>
           )}
         </div>

@@ -111,6 +111,26 @@ describe("createProgressStore", () => {
     expect(store.get()).toEqual(defaultProgress());
   });
 
+  test("setStage marks the chain's earlier steps done and clears it and everything after", () => {
+    const store = createProgressStore(ds3, createMemoryStorage(), 0);
+    // yoel_yuria chain in order: .01 talk, .02 use ×5, .03 reload, .04 buy
+    store.setDone("yoel_yuria.01", true);
+    store.setCounter("yoel_yuria.02", 2);
+    store.setDone("yoel_yuria.04", true);
+    store.setDone("boss.iudex_gundyr", true); // outside the chain
+    store.setRoute("anri_routes", "anri_route_1");
+    store.setStage("yoel_yuria.03");
+    const p = store.get();
+    expect(p.done["yoel_yuria.01"]).toBe(true);
+    expect(p.counters["yoel_yuria.02"]).toBe(5); // counter filled to its target
+    expect(p.done["yoel_yuria.03"]).toBeUndefined(); // the chosen step is next, not done
+    expect(p.done["yoel_yuria.04"]).toBeUndefined(); // later steps cleared
+    expect(p.done["boss.iudex_gundyr"]).toBe(true); // other chains untouched
+    expect(p.routes["anri_routes"]).toBe("anri_route_1"); // route choices kept
+    store.setStage("bogus.step"); // unknown ids are a no-op, never a throw
+    expect(store.get().done["yoel_yuria.01"]).toBe(true);
+  });
+
   test("every update returns a new snapshot reference (useSyncExternalStore contract)", () => {
     const store = createProgressStore(ds3, createMemoryStorage(), 0);
     let notified = 0;

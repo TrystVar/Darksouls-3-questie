@@ -56,13 +56,9 @@ function ConflictEntry({
           aria-expanded={open}
           aria-controls={`conflict-entry-${conflict.id}`}
           onClick={onToggle}
-          className="tap -ml-2 flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left"
+          className="tap row-act -ml-2 flex min-w-0 flex-1 items-center gap-2 px-2 text-left"
         >
-          <span
-            aria-hidden="true"
-            className="text-xs transition-transform"
-            style={{ transform: open ? "rotate(90deg)" : "none", color: "var(--faint)" }}
-          >
+          <span aria-hidden="true" className="chev text-xs text-faint" data-open={open}>
             ▸
           </span>
           <span className={`chip chip-${conflict.severity}`}>
@@ -89,7 +85,7 @@ function ConflictEntry({
                       {quest ? (
                         <button
                           type="button"
-                          className="tap rounded-lg border border-edge px-2.5 text-muted"
+                          className="tap act rounded-lg border border-edge px-2.5 text-muted"
                           onClick={() => onGoToQuest(quest)}
                         >
                           {quest.title}
@@ -114,7 +110,7 @@ function ConflictEntry({
                   <li key={s.id}>
                     <button
                       type="button"
-                      className="tap flex w-full items-center gap-2 rounded-lg px-1 text-left text-muted"
+                      className="tap row-act flex w-full items-center gap-2 px-1 text-left text-muted"
                       onClick={() => onGoToStep(s)}
                     >
                       <span
@@ -176,7 +172,7 @@ export function ConflictsIndex({ onGoToStep, onGoToQuest }: ConflictsIndexProps)
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Title, description or quest…"
-          className="mt-1 w-full rounded-lg border border-edge bg-paper2 px-3 text-sm"
+          className="field mt-1 w-full rounded-lg border border-edge bg-paper2 px-3 text-sm"
           style={{ minHeight: 44 }}
         />
         <p aria-live="polite" className="mt-1 text-xs text-faint">

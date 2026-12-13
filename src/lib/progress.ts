@@ -182,6 +182,9 @@ export interface ProgressStore {
   update(mutator: (p: Progress) => void): void;
   setDone(stepId: string, done: boolean): void;
   setCounter(stepId: string, value: number): void;
+  /** Detail timeline: rewrite the step's whole quest chain so `stepId` is the
+   * next thing to do — earlier chain steps become done, it and later ones cleared. */
+  setStage(stepId: string): void;
   setRoute(groupId: string, optionId: string): void;
   /** Revert a route group to "Not chosen" (mockup-d-settings/mockup-d-endings). */
   clearRoute(groupId: string): void;
@@ -281,6 +284,21 @@ export function createProgressStore(
       update((p) => {
         if (n > 0) p.counters[stepId] = n;
         else delete p.counters[stepId];
+      });
+    },
+    setStage(stepId) {
+      const step = idx.stepById.get(stepId);
+      if (!step) return;
+      update((p) => {
+        for (const chainStep of idx.stepsByQuest.get(step.quest) ?? []) {
+          if (chainStep.order < step.order) {
+            p.done[chainStep.id] = true;
+            if (chainStep.count != null) p.counters[chainStep.id] = chainStep.count;
+          } else {
+            delete p.done[chainStep.id];
+            delete p.counters[chainStep.id];
+          }
+        }
       });
     },
     setRoute(groupId, optionId) {

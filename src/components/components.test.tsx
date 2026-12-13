@@ -37,8 +37,18 @@ test("StepCard renders a boss step with its boss name and a checkbox", () => {
   assert.ok(html.includes('role="checkbox"'));
 });
 
-test("StepCard renders a counted step with a counter instead of a checkbox", () => {
-  const yoel = idx.stepById.get("yoel_yuria.02")!;
+test("StepCard shows the set-stage button only for the detail timeline", () => {
+  const step = idx.stepById.get("anri_horace.04")!;
+  const plain = wrap(<StepCard step={step} />);
+  const detail = wrap(<StepCard step={step} showStageJump />);
+  assert.ok(!plain.includes("Set progress to this step"));
+  assert.ok(
+    detail.includes("Set progress to this step in “Anri of Astora and Horace”"),
+    "the detail timeline names the chain the button rewrites",
+  );
+});
+
+test("StepCard renders a counted step with a counter instead of a checkbox", () => {  const yoel = idx.stepById.get("yoel_yuria.02")!;
   const html = wrap(<StepCard step={yoel} />);
   assert.ok(html.includes("Increase count"));
   assert.ok(!html.includes('role="checkbox"'));

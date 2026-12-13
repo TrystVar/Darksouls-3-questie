@@ -111,22 +111,28 @@ export function EndingCard({ ending, onGoTo }: { ending: Ending; onGoTo: (s: Ste
                   aria-checked={done}
                   aria-label={done ? `Mark “${s.text}” as not done` : `Complete “${s.text}”`}
                   onClick={() => toggleStep(s)}
-                  className="tap mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs"
+                  className="tap check-act mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs"
                   style={{
-                    borderColor: done ? "var(--ok)" : "var(--ember)",
-                    background: done ? "color-mix(in oklab, var(--ok) 25%, transparent)" : "transparent",
-                    color: done ? "var(--ok)" : "var(--ember)",
+                    borderColor: done ? "var(--vfx-gold)" : "var(--ember)",
+                    background: done
+                      ? "color-mix(in oklab, var(--vfx-gold) 28%, transparent)"
+                      : "transparent",
+                    color: done ? "var(--vfx-gold)" : "var(--ember)",
                   }}
                 >
-                  <span aria-hidden="true">{done ? "✓" : ""}</span>
+                  <span aria-hidden="true" className="tick" data-done={done}>
+                    ✓
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onGoTo(s)}
-                  className="tap flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1 text-left"
+                  className="tap row-act flex min-w-0 flex-1 items-center gap-2.5 px-1 text-left"
                 >
-                  <span className={`min-w-0 flex-1 text-sm ${done ? "text-faint line-through" : ""}`}>
-                    {s.text}
+                  <span className={`min-w-0 flex-1 text-sm ${done ? "text-faint" : ""}`}>
+                    <span className="strike" data-done={done}>
+                      {s.text}
+                    </span>
                   </span>
                   <span className="shrink-0 text-xs text-faint">{chapter?.name}</span>
                 </button>

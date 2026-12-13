@@ -50,9 +50,10 @@ describe.skipIf(!existsSync(genPath))("app routes (SSR through the real router)"
     assert.ok(html.includes("Cemetery of Ash"));
     assert.ok(html.includes("Begin in the Cemetery of Ash."));
     assert.ok(html.includes("Also Open"));
-    // The detail view's panels are not part of the focus layout.
+    // The detail view's Do-now panel is not part of the focus layout, but the
+    // at-risk strips are (they must be reachable while playing).
     assert.ok(!html.includes("Do now"));
-    assert.ok(!html.includes("Missable now"));
+    assert.ok(html.includes("Missable now"));
     assert.ok(html.includes("Search steps, characters, bosses"));
     assert.ok(html.includes("Sources and unverified details"));
     assert.ok(html.includes(`data v${ds3.meta.version}`));
@@ -71,6 +72,21 @@ describe.skipIf(!existsSync(genPath))("app routes (SSR through the real router)"
     assert.ok(sections >= expected, `expected >= ${expected} chapter sections, got ${sections}`);
     assert.ok(html.includes("Do now"));
     assert.ok(html.includes("Missable now"));
+    store.reset();
+  });
+
+  test("detail view keeps completed and route-hidden steps on the timeline", async () => {
+    store.reset();
+    store.setDone("reach.cemetery_of_ash", true);
+    store.updateSettings({ focusMode: false, hideCompleted: true });
+    const html = text(await renderApp("/"));
+    // Hide-completed must not remove the card from the detail timeline.
+    assert.ok(html.includes('id="step-reach.cemetery_of_ash"'));
+    // Anri Route 1 is unchosen, so anri_horace.10 is route-hidden elsewhere;
+    // the detail timeline still renders it, with its set-stage button.
+    const routeHtml = text(await renderApp("/?step=anri_horace.10"));
+    assert.ok(routeHtml.includes('id="step-anri_horace.10"'));
+    assert.ok(routeHtml.includes("Set progress to this step"));
     store.reset();
   });
 
@@ -123,5 +139,17 @@ describe.skipIf(!existsSync(genPath))("app routes (SSR through the real router)"
   test("unknown quest id 404s (notFound)", async () => {
     const html = text(await renderApp("/quests/not-a-quest"));
     assert.ok(html.includes("This page went hollow"));
+  });
+
+  test("no duplicate element ids on any page (aria-controls targets stay unique)", async () => {
+    store.reset();
+    store.updateSettings({ focusMode: false });
+    for (const path of ["/", "/quests", "/endings", "/conflicts", "/settings", "/quests/yoel_yuria"]) {
+      const html = await renderApp(path);
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!);
+      const duplicates = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+      assert.deepEqual(duplicates, [], `${path} has duplicate ids`);
+    }
+    store.reset();
   });
 });

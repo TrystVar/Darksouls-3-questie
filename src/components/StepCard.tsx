@@ -7,6 +7,7 @@
 import { TYPE_LABELS, TypeIcon } from "./icons";
 import { ConflictChips } from "./ConflictChips";
 import { RouteSelector } from "./RouteSelector";
+import { useJustCompleted } from "./motion";
 import type { Step } from "../lib/model";
 import { status, useProgress, useStore } from "../lib/store";
 import { useStepActions } from "./StepActions";
@@ -24,10 +25,19 @@ function routeLabelOf(step: Step): string | undefined {
   return group?.options.find((o) => o.id === step.route)?.label ?? step.route;
 }
 
-export function StepCard({ step, selected = false }: { step: Step; selected?: boolean }) {
+export function StepCard({
+  step,
+  selected = false,
+  showStageJump = false,
+}: {
+  step: Step;
+  selected?: boolean;
+  /** Detail timeline only: show the "set this chain's progress here" button. */
+  showStageJump?: boolean;
+}) {
   const progress = useProgress();
   const store = useStore();
-  const { toggleStep } = useStepActions();
+  const { toggleStep, celebrate, setStage } = useStepActions();
 
   const done = status.isDone(step, progress);
   const blocked = status.blockedInfo(step, progress);
@@ -55,12 +65,18 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
     : false;
 
   const dim = !done && !available;
+  const flash = useJustCompleted(done);
+  // Counters clamp in the store; aria-disabled (not `disabled`) keeps keyboard
+  // focus on the button the user is pressing when it hits the bound.
+  const atMin = (count ?? 0) <= 0;
+  const atMax = step.count != null && (count ?? 0) >= step.count;
+  const boundClass = "opacity-40";
 
   return (
     <article
       id={`step-${step.id}`}
       aria-label={stepName(step)}
-      className={`card relative p-3 transition-opacity ${dim ? "opacity-50" : ""} ${isBoss ? "border-2 py-4" : ""}`}
+      className={`card card-hover relative p-3 ${dim ? "opacity-50" : ""} ${isBoss ? "border-2 py-4" : ""} ${flash ? "done-flash" : ""}`}
       style={{
         ...(selected ? { borderColor: "var(--ember)", boxShadow: "0 0 0 1px var(--ember)" } : undefined),
         ...(isBoss ? { borderColor: "var(--edge2)" } : undefined),
@@ -78,9 +94,13 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
             <div className="flex items-center gap-1" role="group" aria-label={`${stepName(step)} progress`}>
               <button
                 type="button"
-                className="tap rounded-lg border border-edge text-lg leading-none"
+                className={`tap act rounded-lg border border-edge text-lg leading-none ${atMin ? boundClass : ""}`}
                 aria-label="Decrease count"
-                onClick={() => store.setCounter(step.id, (count ?? 0) - 1)}
+                aria-disabled={atMin || undefined}
+                onClick={() => {
+                  if (atMin) return;
+                  store.setCounter(step.id, (count ?? 0) - 1);
+                }}
               >
                 −
               </button>
@@ -88,13 +108,23 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
                 aria-label={`${count} of ${step.count}`}
                 className="min-w-10 text-center text-sm tabular-nums"
               >
-                {count}/{step.count}
+                {/* Remounted on every change so the value pops once. */}
+                <span key={count} className="num-pop">
+                  {count}/{step.count}
+                </span>
               </output>
               <button
                 type="button"
-                className="tap rounded-lg border border-edge text-lg leading-none"
+                className={`tap act rounded-lg border border-edge text-lg leading-none ${atMax ? boundClass : ""}`}
                 aria-label="Increase count"
-                onClick={() => store.setCounter(step.id, (count ?? 0) + 1)}
+                aria-disabled={atMax || undefined}
+                onClick={() => {
+                  if (atMax) return;
+                  const next = (count ?? 0) + 1;
+                  store.setCounter(step.id, next);
+                  // Hitting the target is a completion like any other.
+                  if (step.count != null && next >= step.count) celebrate(step);
+                }}
               >
                 +
               </button>
@@ -105,19 +135,34 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
               role="checkbox"
               aria-checked={done}
               aria-label={done ? `Mark “${stepName(step)}” as not done` : `Complete “${stepName(step)}”`}
-              className="tap rounded-full border-2"
+              className="tap check-act rounded-full border-2"
               style={{
                 width: 44,
                 height: 44,
-                borderColor: done ? "var(--ok)" : isBoss ? "var(--gold)" : "var(--ember)",
+                borderColor: done
+                  ? "var(--vfx-gold)"
+                  : isBoss
+                    ? "var(--gold)"
+                    : "var(--ember)",
                 borderStyle: dim ? "dashed" : "solid",
-                background: done ? "color-mix(in oklab, var(--ok) 25%, transparent)" : "transparent",
-                color: done ? "var(--ok)" : isBoss ? "var(--gold)" : "var(--ember)",
+                background: done
+                  ? "color-mix(in oklab, var(--vfx-gold) 28%, transparent)"
+                  : "transparent",
+                color: done
+                  ? "var(--vfx-gold)"
+                  : isBoss
+                    ? "var(--gold)"
+                    : "var(--ember)",
+                boxShadow: done
+                  ? "0 0 12px color-mix(in oklab, var(--vfx-gold) 45%, transparent)"
+                  : undefined,
                 fontSize: isBoss ? "1.35rem" : "1.1rem",
               }}
               onClick={() => toggleStep(step)}
             >
-              <span aria-hidden="true">{done ? "✓" : ""}</span>
+              <span aria-hidden="true" className="tick" data-done={done}>
+                ✓
+              </span>
               <span className="sr-only">{done ? "completed" : "not completed"}</span>
             </button>
           )}
@@ -155,9 +200,13 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
           </p>
 
           <p
-            className={`mt-1 text-sm leading-relaxed ${isBoss ? "text-base font-medium" : ""} ${done ? "text-faint line-through" : ""}`}
+            className={`mt-1 text-sm leading-relaxed ${isBoss ? "text-base font-medium" : ""} ${done ? "text-faint" : ""}`}
           >
-            {step.text}
+            {/* Inline wrapper: the strike line hugs the words and draws
+                across them when the step is ticked. */}
+            <span className="strike" data-done={done}>
+              {step.text}
+            </span>
           </p>
 
           {(step.reward || showUnverified) && (
@@ -233,7 +282,7 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
           {!blocked.blocked && !done && !available && firstUnmetStep && (
             <button
               type="button"
-              className="mt-2 text-xs text-faint underline underline-offset-2"
+              className="act mt-2 text-xs text-faint underline underline-offset-2"
               onClick={() =>
                 document
                   .getElementById(`step-${firstUnmetStep.id}`)
@@ -262,6 +311,20 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
             </>
           )}
         </div>
+
+        {/* Detail timeline: jump this step's chain to here (asks first, it
+            rewrites the whole chain's ticks). */}
+        {showStageJump && (
+          <button
+            type="button"
+            className="mini-act act shrink-0 rounded-lg border border-edge px-1.5 py-1 text-xs text-muted"
+            aria-label={`Set progress to this step in “${quest?.title ?? step.quest}”`}
+            title={`Set “${quest?.title ?? step.quest}” progress to this step`}
+            onClick={() => setStage(step)}
+          >
+            <span aria-hidden="true">⟲</span>
+          </button>
+        )}
       </div>
     </article>
   );

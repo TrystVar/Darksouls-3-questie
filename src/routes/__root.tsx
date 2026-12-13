@@ -1,4 +1,11 @@
-import { HeadContent, Link, Outlet, createRootRoute, useNavigate } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Link,
+  Outlet,
+  createRootRoute,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
 
 import { GlobalSearch } from "../components/GlobalSearch";
 import { StepActionsProvider } from "../components/StepActions";
@@ -45,6 +52,8 @@ export const Route = createRootRoute({
 function AppFrame() {
   const [theme, setTheme] = useTheme();
   const navigate = useNavigate();
+  // Re-keyed per page so the routed content fades in on navigation.
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const goToStep = (step: Step) => {
     void navigate({ to: "/", search: { step: step.id } });
   };
@@ -63,7 +72,10 @@ function AppFrame() {
       )}
       <header className="sticky top-0 z-30 border-b border-hairline bg-bg/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-2">
-          <Link to="/" className="mr-2 shrink-0 whitespace-nowrap font-semibold">
+          <Link
+            to="/"
+            className="underline-grow mr-2 shrink-0 whitespace-nowrap font-semibold transition-colors duration-200"
+          >
             DS3 <span className="text-gold">Questie</span>
           </Link>
           <nav aria-label="Main" className="flex gap-1">
@@ -71,38 +83,45 @@ function AppFrame() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="tap flex items-center whitespace-nowrap rounded-lg px-3 text-sm text-muted"
+                className="tap flex items-center whitespace-nowrap rounded-lg px-3 text-sm text-muted transition-colors duration-200 hover:text-ink"
                 activeProps={{ className: "tap flex items-center whitespace-nowrap rounded-lg px-3 text-sm", "aria-current": "page", style: { color: "var(--ember)" } }}
               >
-                {item.label}
+                {/* Underline on the label itself, so it hugs the text rather
+                    than the 44px tap target's bottom edge. */}
+                <span className="underline-grow">{item.label}</span>
               </Link>
             ))}
           </nav>
           <GlobalSearch onGoTo={goToStep} />
           <button
             type="button"
-            className="tap shrink-0 rounded-lg border border-edge px-3 text-sm"
+            className="tap act shrink-0 rounded-lg border border-edge px-3 text-sm"
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           >
-            <span aria-hidden="true">{theme === "dark" ? "☾" : "☀"}</span>
+            {/* Keyed on the theme so the new glyph turns into place. */}
+            <span key={theme} aria-hidden="true" className="icon-turn">
+              {theme === "dark" ? "☾" : "☀"}
+            </span>
           </button>
         </div>
       </header>
 
       <main className="flex-1">
-        <Outlet />
+        <div key={pathname} className="page-in">
+          <Outlet />
+        </div>
       </main>
 
       <footer className="mt-8 border-t border-hairline px-4 py-4 text-xs text-faint">
         <p className="text-center">
           {ds3.meta.title} · data v{ds3.meta.version} ·{" "}
-          <Link to="/conflicts" className="underline underline-offset-2">
+          <Link to="/conflicts" className="underline underline-offset-2 transition-colors duration-200 hover:text-ink">
             Conflicts index
           </Link>
         </p>
         <details className="mx-auto mt-2 max-w-3xl">
-          <summary className="cursor-pointer">Sources and unverified details</summary>
+          <summary className="cursor-pointer text-muted">Sources and unverified details</summary>
           <div className="mt-2 space-y-2">
             <div>
               <p className="font-semibold uppercase tracking-wider">Sources</p>

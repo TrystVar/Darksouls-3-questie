@@ -22,7 +22,10 @@ export function ProgressBar({
       <div className="flex items-baseline justify-between text-xs">
         <span className="font-medium">{label}</span>
         <span className="text-muted tabular-nums">
-          {done}/{total}
+          {/* Remounted when the count changes so it pops once. */}
+          <span key={`${done}/${total}`} className="num-pop">
+            {done}/{total}
+          </span>
           {showOptional && counts.optionalTotal > 0 && (
             <span className="text-faint"> (+{counts.optionalDone}/{counts.optionalTotal} optional)</span>
           )}
@@ -38,7 +41,7 @@ export function ProgressBar({
         style={{ background: "color-mix(in oklab, var(--edge) 40%, transparent)" }}
       >
         <div
-          className="h-full rounded-full transition-[width]"
+          className="progress-fill h-full rounded-full"
           style={{ width: `${pct}%`, background: "var(--ember)" }}
         />
       </div>

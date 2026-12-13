@@ -26,6 +26,20 @@
   --sev-warning: #6ca8e0;
   --hairline: rgba(126, 148, 168, 0.22);
   --shadow: rgba(4, 10, 18, 0.65);
+  /* Completion VFX: the bright gold that fires when an objective is ticked
+     off (see “Completion VFX” at the end of this file). */
+  --vfx-gold: #f5c542;
+  --vfx-bright: #fff3c4;
+  --vfx-dim: rgba(245, 197, 66, 0.35);
+  /* Motion tokens for the interactive layer (see “Motion” at the end of this
+     file). Theme-independent on purpose: animation timing does not change
+     between boreal night and day. */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 380ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lift: -2px;
 }
 
 [data-theme="light"] {
@@ -46,6 +60,10 @@
   --sev-warning: #406098;
   --hairline: rgba(74, 100, 120, 0.3);
   --shadow: rgba(30, 50, 70, 0.3);
+  /* Daylight gold: darker so the VFX still reads on pale paper. */
+  --vfx-gold: #b07d0e;
+  --vfx-bright: #7d5704;
+  --vfx-dim: rgba(176, 125, 14, 0.3);
 }
 
 /* Map the runtime-switchable variables into Tailwind utilities (bg-paper, text-ink, …). */
@@ -141,6 +159,13 @@
  */
 button.chip {
   position: relative;
+  transition:
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+button.chip:hover {
+  background: color-mix(in oklab, var(--chip) 26%, transparent);
+  box-shadow: 0 0 14px -2px color-mix(in oklab, var(--chip) 70%, transparent);
 }
 button.chip::after {
   content: "";
@@ -148,8 +173,27 @@ button.chip::after {
   inset: -11px -6px;
 }
 
-/* Vertical timeline spine between step cards. */
-.spine::before {
+/*
+ * Small secondary action on a card (the detail timeline's "set progress here"
+ * button): compact visually, 44×44px hit area via a transparent pseudo-element.
+ */
+button.mini-act {
+  position: relative;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+button.mini-act::after {
+  content: "";
+  position: absolute;
+  inset: -11px -10px;
+}
+button.mini-act:hover {
+  border-color: var(--ember);
+  color: var(--ember);
+}
+
+/* Vertical timeline spine between step cards. */.spine::before {
   content: "";
   position: absolute;
   left: 21px;
@@ -173,7 +217,18 @@ button.chip::after {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  /* Instant hover/press movement is still movement: drop the transforms. */
+  .act:hover,
+  .act:active,
+  .row-act:active,
+  .check-act:hover,
+  .check-act:active {
+    transform: none !important;
   }
 }
 
@@ -254,10 +309,672 @@ button.chip::after {
     transform 0.1s;
 }
 .focus-check:hover {
-  background: color-mix(in oklab, var(--ember) 14%, transparent);
+  background: color-mix(in oklab, var(--vfx-gold) 18%, transparent);
   color: var(--ink);
-  border-color: var(--ink);
+  border-color: var(--vfx-gold);
+  box-shadow: 0 0 26px color-mix(in oklab, var(--vfx-gold) 45%, transparent);
 }
 .focus-check:active {
   transform: scale(0.93);
+}
+
+/* ======================================================================
+ * Motion
+ * ----------------------------------------------------------------------
+ * The interactive layer: hover and press feedback, panels that appear and
+ * disappear, and the strike-through that draws itself over a completed step.
+ * Everything here is neutralized by the prefers-reduced-motion block above —
+ * elements still reach their end state, they just do it instantly.
+ * ====================================================================== */
+
+/* ---------------------------------------------------------- keyframes */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* A panel dropping into place from above. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* …and the same motion in reverse when it leaves. */
+@keyframes pop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.985);
+  }
+}
+/* Dialog: rises from the bottom edge on small screens, scales in on desktop. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+/* Checkbox tick: overshoots slightly instead of appearing at once. */
+@keyframes tick-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-28deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.5) rotate(9deg);
+  }
+  70% {
+    transform: scale(0.94) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Counter value nudging upward as it changes. */
+@keyframes num-pop {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-4px) scale(1.32);
+  }
+  60% {
+    transform: translateY(0) scale(0.96);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* Ring that expands out of a card the moment its last step is ticked. */
+@keyframes done-ring {
+  0% {
+    box-shadow:
+      0 0 0 0 color-mix(in oklab, var(--vfx-gold) 80%, transparent),
+      0 0 0 0 color-mix(in oklab, var(--vfx-gold) 40%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 14px transparent,
+      0 0 26px 6px transparent;
+  }
+}
+/* Soft halo breathing behind the current area dot. */
+@keyframes dot-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--vfx-gold) 65%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--vfx-gold) 0%, transparent);
+  }
+}
+
+/* ---------------------------------------------------- hover and press */
+
+/*
+ * Any clickable surface opts into the same feedback: a short lift on hover,
+ * a squash on press, and eased colour changes. `:not(:disabled)` keeps
+ * unavailable controls still.
+ */
+.act {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+.act:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(var(--lift));
+}
+.act:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 60ms;
+}
+
+/* Cards that respond to the pointer without moving (dense step lists). */
+.card-hover {
+  transition:
+    border-color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
+}
+.card-hover:hover {
+  border-color: color-mix(in oklab, var(--vfx-gold) 55%, var(--hairline));
+  box-shadow:
+    0 8px 22px -16px var(--shadow),
+    0 0 0 1px color-mix(in oklab, var(--vfx-gold) 22%, transparent),
+    0 0 20px -6px color-mix(in oklab, var(--vfx-gold) 60%, transparent);
+}
+
+/* List rows (objectives, search hits, quest links): a wash of colour on hover. */
+.row-act {
+  border-radius: 8px;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.row-act:hover {
+  background: color-mix(in oklab, var(--ember) 13%, transparent);
+}
+.row-act:active {
+  transform: scale(0.99);
+}
+
+/* Text and nav links: the underline grows from the left on hover/focus. */
+.underline-grow {
+  position: relative;
+}
+.underline-grow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.2rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.75;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur) var(--ease-out);
+}
+.underline-grow:hover::after,
+.underline-grow:focus-visible::after,
+.underline-grow[aria-current="page"]::after,
+/* the router sets aria-current on the link, the class on its label */
+[aria-current="page"] .underline-grow::after {
+  transform: scaleX(1);
+}
+
+/* Circular checkbox / seal: swells on hover, presses on tap. */
+.check-act {
+  transition:
+    background-color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+.check-act:hover:not(:disabled) {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--vfx-gold) 22%, transparent),
+    0 0 18px color-mix(in oklab, var(--vfx-gold) 40%, transparent);
+}
+.check-act:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+/* The tick inside a checkbox: scaled in, never popped into place. */
+.tick {
+  display: inline-block;
+  opacity: 0;
+  transform: scale(0.3) rotate(-16deg);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur) var(--ease-spring);
+}
+.tick[data-done="true"] {
+  opacity: 1;
+  transform: none;
+  text-shadow: 0 0 12px color-mix(in oklab, var(--vfx-gold) 85%, transparent);
+  animation: tick-pop 260ms var(--ease-spring);
+}
+
+/* --------------------------------------------------------- strike-out */
+
+/*
+ * A completed step's text: the strike line is a background gradient whose size
+ * animates from 0 to 100% width, so it draws across the words instead of
+ * appearing whole. Applied to an inline element so the line hugs the text.
+ * The line itself is gold: finishing an objective should look like a win.
+ */
+.strike {
+  background-image: linear-gradient(
+    var(--vfx-gold),
+    var(--vfx-gold)
+  );
+  background-repeat: no-repeat;
+  /* 55% of the inline box ≈ the middle of the x-height, so the line crosses
+     the words rather than sitting above or below them. */
+  background-position: 0 55%;
+  background-size: 0% 2px;
+  /* A wrapped description gets its own line fragment per row. */
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    background-size 480ms var(--ease-out),
+    color var(--dur) var(--ease-out);
+}
+.strike[data-done="true"] {
+  background-size: 100% 2px;
+}
+
+/*
+ * Same line, but drawn by an animation instead of a transition: used where the
+ * element is created in its finished state (the completion banner), where a
+ * transition would have nothing to animate from.
+ */
+@keyframes strike-draw {
+  from {
+    background-size: 0% 2px;
+  }
+  to {
+    background-size: 100% 2px;
+  }
+}
+.strike-draw {
+  animation: strike-draw 480ms var(--ease-out) 140ms both;
+}
+
+/* Completion flash on the card whose step was just ticked: a gold ring that
+   expands twice, plus a warm wash over the card. */
+.done-flash {
+  animation: done-ring 0.5s var(--ease-out) 2, done-wash 1s var(--ease-out) both;
+}
+@keyframes done-wash {
+  0% {
+    background-color: color-mix(in oklab, var(--vfx-gold) 26%, var(--paper));
+  }
+  100% {
+    background-color: var(--paper);
+  }
+}
+
+/* Text fields: the border lights up and gains a soft ring on focus. */
+.field {
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.field:hover {
+  border-color: var(--edge2);
+}
+.field:focus-visible {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ember) 20%, transparent);
+}
+
+/* Progress fills grow into their new width instead of snapping, and carry a
+   warm glow so progress reads as a win, not just a number. */
+.progress-fill {
+  transition: width var(--dur-slow) var(--ease-out);
+  box-shadow: 0 0 8px color-mix(in oklab, var(--vfx-gold) 45%, transparent);
+}
+
+/* Counter value: remounted on change, pops once. */
+.num-pop {
+  display: inline-block;
+  animation: num-pop 0.32s var(--ease-out);
+}
+
+/* ------------------------------------------------------- disclosures */
+
+/*
+ * Height animation for inline panels (conflict details, strip lists, “show
+ * all”). The 0fr → 1fr grid row animates to the content's natural height in
+ * both directions, and the panel stays mounted so closing animates too. The
+ * child is inert while closed so keyboard users cannot tab into a hidden panel.
+ *
+ * Named `.disclose`, not `.collapse`: Tailwind ships a `.collapse` utility
+ * (`visibility: collapse`) that would hide every panel.
+ */
+.disclose {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+.disclose > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.disclose[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* Chevron / caret that turns with its disclosure. */
+.chev {
+  display: inline-block;
+  transition: transform var(--dur) var(--ease-out);
+}
+.chev[data-open="true"] {
+  transform: rotate(90deg);
+}
+
+/* ------------------------------------------------------ floating UI */
+
+/* Dropdowns and popovers: drop in when opened, lift away when closed. */
+.pop {
+  animation: pop-in var(--dur) var(--ease-out) both;
+}
+.pop[data-state="exit"] {
+  animation: pop-out var(--dur-fast) var(--ease-out) both;
+  pointer-events: none;
+}
+
+/* Dialog backdrop fades, its panel rises and settles. */
+.dialog-backdrop {
+  animation: fade-in var(--dur) var(--ease-out) both;
+}
+.dialog-panel {
+  animation: dialog-in var(--dur) var(--ease-spring) both;
+}
+.dialog-backdrop[data-state="exit"] {
+  animation: fade-out var(--dur-fast) var(--ease-out) both;
+  pointer-events: none;
+}
+.dialog-backdrop[data-state="exit"] .dialog-panel {
+  animation: dialog-out var(--dur-fast) var(--ease-out) both;
+}
+
+/* Routed content fading in on navigation (fade only: a transform here would
+   become the containing block for the sticky rails inside the pages). */
+.page-in {
+  animation: fade-in var(--dur-slow) var(--ease-out) both;
+}
+
+/* Inline status message (settings export/import): arrives, then fades out. */
+.toast {
+  animation: pop-in var(--dur) var(--ease-out) both;
+}
+.toast[data-state="exit"] {
+  animation: pop-out var(--dur) var(--ease-out) both;
+}
+
+/* ------------------------------------------------------- decoration */
+
+/* Area dot for the current chapter: a slow halo, not a blink. */
+.dot-current {
+  animation: dot-pulse 2.6s ease-in-out infinite;
+}
+
+/* Icons that swap state (theme toggle, chevrons) rotate into place. */
+.icon-turn {
+  display: inline-block;
+  animation: spin-in var(--dur) var(--ease-spring);
+}
+@keyframes spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Native disclosures (footer sources): highlight the summary on hover. */
+summary {
+  transition: color var(--dur-fast) var(--ease-out);
+}
+summary:hover {
+  color: var(--ink);
+}
+
+/* ======================================================================
+ * Completion VFX
+ * ----------------------------------------------------------------------
+ * The pay-off for ticking an objective: a gold flash, two expanding rings,
+ * a ring of sparks and a rising banner with the finished objective struck
+ * through. Purely decorative — the banner also carries a role="status" so the
+ * completion is announced, and prefers-reduced-motion keeps only the banner.
+ * ====================================================================== */
+
+@keyframes vfx-flash {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Rings expand from the centre of the burst. */
+@keyframes vfx-ring {
+  0% {
+    width: 40px;
+    height: 40px;
+    opacity: 1;
+    border-width: 4px;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    width: 420px;
+    height: 420px;
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+/* Each spark flies out on its own angle; `--i` is set per element. */
+@keyframes vfx-spark {
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 25.7deg)) translateY(0) scale(0.3);
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 25.7deg)) translateY(-190px) scale(1);
+  }
+}
+
+/* The banner punches in, holds, then lifts away. */
+@keyframes vfx-banner {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.7);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  24% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -62%) scale(0.98);
+  }
+}
+
+.vfx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* Warm bloom over the middle of the screen. */
+.vfx-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    46% 34% at 50% 44%,
+    color-mix(in oklab, var(--vfx-bright) 62%, transparent),
+    color-mix(in oklab, var(--vfx-gold) 30%, transparent) 46%,
+    transparent 72%
+  );
+  animation: vfx-flash 0.85s var(--ease-out) both;
+}
+
+.vfx-ring {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--vfx-gold);
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 22px color-mix(in oklab, var(--vfx-gold) 70%, transparent);
+  animation: vfx-ring 0.9s var(--ease-out) both;
+}
+.vfx-ring-late {
+  animation-delay: 0.12s;
+  border-style: dashed;
+}
+
+.vfx-sparks {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 0;
+  height: 0;
+}
+.vfx-spark {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--vfx-bright);
+  box-shadow: 0 0 10px 2px color-mix(in oklab, var(--vfx-gold) 85%, transparent);
+  animation: vfx-spark 0.95s var(--ease-out) both;
+}
+/* Every third spark is a longer gold bar, for texture. */
+.vfx-spark:nth-child(3n) {
+  width: 3px;
+  height: 12px;
+  background: var(--vfx-gold);
+}
+.vfx-spark:nth-child(2n) {
+  animation-duration: 1.15s;
+}
+
+.vfx-banner {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: max-content;
+  max-width: min(92vw, 30rem);
+  padding: 0.85rem 1.4rem;
+  text-align: center;
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, var(--vfx-gold) 75%, transparent);
+  background: color-mix(in oklab, var(--vfx-gold) 16%, var(--paper));
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--vfx-gold) 30%, transparent),
+    0 0 44px 6px color-mix(in oklab, var(--vfx-gold) 34%, transparent),
+    0 18px 50px -20px var(--shadow);
+  animation: vfx-banner 1.35s var(--ease-out) both;
+}
+.vfx-kicker {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--vfx-gold);
+}
+.vfx-kicker::before,
+.vfx-kicker::after {
+  content: "◆";
+  padding: 0 0.5em;
+  font-size: 0.55rem;
+  vertical-align: 0.15em;
+}
+.vfx-objective {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* A gold beacon on the objective that is waiting to be done. */
+@keyframes seal-beacon {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--vfx-gold) 45%, transparent);
+  }
+  55% {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--vfx-gold) 0%, transparent);
+  }
+}
+.seal-beacon {
+  animation: seal-beacon 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the announcement, drop the show. */
+  .vfx-flash,
+  .vfx-ring,
+  .vfx-sparks,
+  .seal-beacon {
+    display: none !important;
+  }
+  .vfx-banner {
+    animation: none !important;
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+}
+
+/* “new” tag on a freshly revealed objective: a slow gold shimmer, so the eye
+   goes there before anything else on the rail. */
+@keyframes badge-new {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--vfx-gold) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--vfx-gold) 0%, transparent);
+  }
+}
+.badge-new {
+  animation: badge-new 2s ease-in-out infinite;
 }

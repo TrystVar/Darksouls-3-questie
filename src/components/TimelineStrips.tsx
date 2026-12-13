@@ -3,8 +3,9 @@
  * timeline, above the chapters. Collapsible; hidden entirely when empty. Tapping
  * an entry scrolls to the step in the timeline.
  */
-import { useState } from "react";
+import { useId, useState } from "react";
 
+import { Collapse } from "./motion";
 import { stepName } from "./StepCard";
 import { status, useProgress } from "../lib/store";
 import type { Step } from "../lib/model";
@@ -25,6 +26,7 @@ function Strip({
   onGoTo: (s: Step) => void;
 }) {
   const [open, setOpen] = useState(true);
+  const panelId = useId();
   const progress = useProgress();
   if (steps.length === 0) return null;
 
@@ -40,25 +42,29 @@ function Strip({
       <button
         type="button"
         aria-expanded={open}
-        className="tap flex w-full items-center gap-2 px-2 text-left"
+        aria-controls={`strip-${panelId}`}
+        className="tap row-act flex w-full items-center gap-2 px-2 text-left"
         onClick={() => setOpen((v) => !v)}
       >
         <span className={`chip chip-${chipClass}`}>
           <span aria-hidden="true">{glyph}</span> {title}
         </span>
         <span className="text-xs text-muted">{steps.length}</span>
-        <span className="ml-auto text-xs text-faint" aria-hidden="true">
-          {open ? "hide ▲" : "show ▼"}
+        <span className="ml-auto flex items-center gap-1 text-xs text-faint" aria-hidden="true">
+          {open ? "hide" : "show"}
+          <span className="chev" data-open={open}>
+            ▸
+          </span>
         </span>
       </button>
-      {open && (
+      <Collapse open={open} id={`strip-${panelId}`}>
         <ul className="mt-1 space-y-0.5 px-1 pb-1">
           {steps.map((s) => (
             <li key={s.id}>
               <button
                 type="button"
                 onClick={() => onGoTo(s)}
-                className="tap flex w-full items-center gap-2 rounded-lg px-2 text-left text-sm"
+                className="tap row-act flex w-full items-center gap-2 px-2 text-left text-sm"
               >
                 <span aria-hidden="true" style={{ color: `var(--${tone === "missable" ? "sev-missable" : "sev-fatal"})` }}>
                   {tone === "missable" && status.deadlineStatus(s, progress) === "missed" ? "✖" : glyph}
@@ -71,7 +77,7 @@ function Strip({
             </li>
           ))}
         </ul>
-      )}
+      </Collapse>
     </section>
   );
 }

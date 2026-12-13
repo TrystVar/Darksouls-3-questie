@@ -3,9 +3,10 @@
  * route group (spec §6), and progress data — export/import as a JSON file and
  * a confirmed reset. All state changes go through the shared progress store.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ConfirmDialog } from "./ConfirmDialog";
+import { usePresence } from "./motion";
 import { RouteSelector } from "./RouteSelector";
 import { SettingToggle } from "./SettingToggle";
 import { ds3 } from "../lib/model";
@@ -27,9 +28,21 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export function SettingsPanel() {
   const progress = useProgress();
-  const [message, setMessage] = useState<string | null>(null);
+  // The status line announces itself, then fades away after a few seconds.
+  const [message, setMessage] = useState<{ text: string; id: number } | null>(null);
+  const messageSeq = useRef(0);
+  const lastMessage = useRef("");
+  const messagePresence = usePresence(!!message);
+  const announce = (text: string) => setMessage({ text, id: ++messageSeq.current });
   const [confirmReset, setConfirmReset] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!message) return;
+    lastMessage.current = message.text;
+    const timer = setTimeout(() => setMessage(null), 6000);
+    return () => clearTimeout(timer);
+  }, [message]);
 
   const doneCount = Object.keys(progress.done).length;
   const counterCount = Object.keys(progress.counters).length;
@@ -43,9 +56,9 @@ export function SettingsPanel() {
       a.download = "ds3-quest-progress.json";
       a.click();
       URL.revokeObjectURL(url);
-      setMessage("Exported ds3-quest-progress.json.");
+      announce("Exported ds3-quest-progress.json.");
     } catch {
-      setMessage("Export failed — your browser blocked the download.");
+      announce("Export failed — your browser blocked the download.");
     }
   }
 
@@ -53,9 +66,9 @@ export function SettingsPanel() {
     try {
       const json = await file.text();
       store.importJson(json);
-      setMessage("Progress imported.");
+      announce("Progress imported.");
     } catch {
-      setMessage("Import failed — not a valid progress file.");
+      announce("Import failed — not a valid progress file.");
     }
   }
 
@@ -120,7 +133,7 @@ export function SettingsPanel() {
           saved in this browser only.
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="tap rounded-lg border border-edge px-4 text-sm" onClick={exportFile}>
+          <button type="button" className="tap act rounded-lg border border-edge px-4 text-sm" onClick={exportFile}>
             Export progress…
           </button>
           <input
@@ -137,14 +150,14 @@ export function SettingsPanel() {
           />
           <button
             type="button"
-            className="tap rounded-lg border border-edge px-4 text-sm"
+            className="tap act rounded-lg border border-edge px-4 text-sm"
             onClick={() => fileRef.current?.click()}
           >
             Import progress…
           </button>
           <button
             type="button"
-            className="tap rounded-lg px-4 text-sm font-medium"
+            className="tap act rounded-lg px-4 text-sm font-medium"
             style={{
               background: "color-mix(in oklab, var(--sev-fatal) 14%, transparent)",
               border: "1px solid var(--sev-fatal)",
@@ -155,9 +168,18 @@ export function SettingsPanel() {
             Reset progress…
           </button>
         </div>
-        {message && (
-          <p role="status" className="text-sm text-muted">
-            {message}
+        {messagePresence.mounted && (
+          <p
+            key={message?.id ?? "exit"}
+            role="status"
+            data-state={messagePresence.state}
+            className="toast mt-2 rounded-lg px-3 py-2 text-sm text-muted"
+            style={{
+              border: "1px solid color-mix(in oklab, var(--ember) 35%, transparent)",
+              background: "color-mix(in oklab, var(--ember) 10%, transparent)",
+            }}
+          >
+            {message?.text ?? lastMessage.current}
           </p>
         )}
       </Section>
@@ -191,7 +213,7 @@ export function SettingsPanel() {
         onConfirm={() => {
           store.resetProgress();
           setConfirmReset(false);
-          setMessage("Progress reset.");
+          announce("Progress reset.");
         }}
       >
         <p>

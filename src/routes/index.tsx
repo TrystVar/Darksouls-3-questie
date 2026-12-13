@@ -10,7 +10,7 @@
  * The choice persists in settings (focusMode); deep links (/?step=…) always
  * open the detail view.
  */
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FocusView } from "../components/FocusView";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -19,6 +19,7 @@ import { OverallProgress, ProgressBar } from "../components/ProgressBar";
 import { StepCard } from "../components/StepCard";
 import { TimelineStrips } from "../components/TimelineStrips";
 import type { Step } from "../lib/model";
+import type { Progress } from "../lib/progress";
 import { scrollToStep, status, store, useProgress } from "../lib/store";
 import { useStepActions } from "../components/StepActions";
 import { ds3 } from "../lib/model";
@@ -35,7 +36,7 @@ function ViewToggle() {
   const progress = useProgress();
   const focus = progress.settings.focusMode;
   const btn = (active: boolean) =>
-    `tap rounded-lg border px-3 py-1 text-xs font-medium ${
+    `tap act rounded-lg border px-3 py-1 text-xs font-medium ${
       active ? "" : "border-edge text-muted"
     }`;
   return (
@@ -82,7 +83,7 @@ function ViewToggle() {
             role="switch"
             aria-checked={value}
             onClick={() => store.updateSettings({ [key]: !value })}
-            className="tap rounded-full px-3 text-xs font-medium"
+            className="tap act rounded-full px-3 text-xs font-medium"
             style={
               value
                 ? {
@@ -101,6 +102,15 @@ function ViewToggle() {
   );
 }
 
+/**
+ * The detail timeline keeps every step its content filters allow: completing a
+ * step or leaving a route unchosen changes how the card is drawn, never whether
+ * it exists. (The focus view and the quest log still apply full visibility.)
+ */
+function isDetailStep(step: Step, progress: Progress): boolean {
+  return status.isFilterVisible(step, progress);
+}
+
 function Chapter({
   chapterId,
   isCurrent,
@@ -117,12 +127,12 @@ function Chapter({
   const [open, setOpen] = useState<boolean | null>(null);
   const expanded = open ?? defaultOpen;
   const counts = status.chapterProgress(chapterId, progress);
-  const visibleSteps = useMemo(
+  const shownSteps = useMemo(
     () =>
-      (status.idx.stepsByChapter.get(chapterId) ?? []).filter((s) => status.isVisible(s, progress)),
+      (status.idx.stepsByChapter.get(chapterId) ?? []).filter((s) => isDetailStep(s, progress)),
     [chapterId, progress],
   );
-  if (visibleSteps.length === 0) return null;
+  if (shownSteps.length === 0) return null;
 
   return (
     <section
@@ -134,11 +144,16 @@ function Chapter({
         <button
           type="button"
           aria-expanded={expanded}
-          className="tap flex w-full items-center gap-3 rounded-lg px-1 text-left"
+          className="tap row-act flex w-full items-center gap-3 px-1 text-left"
           onClick={() => setOpen(!expanded)}
         >
-          <span aria-hidden="true" className="text-lg" style={{ color: "var(--ember)" }}>
-            {expanded ? "▾" : "▸"}
+          <span
+            aria-hidden="true"
+            className="chev text-lg"
+            data-open={expanded}
+            style={{ color: "var(--ember)" }}
+          >
+            ▸
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-2">
@@ -167,10 +182,13 @@ function Chapter({
         </button>
       </h2>
       {expanded && (
-        <ol className="mt-2 ml-5 space-y-2 border-l-2 pl-5" style={{ borderColor: "var(--hairline)" }}>
-          {visibleSteps.map((step) => (
+        <ol
+          className="rise mt-2 ml-5 space-y-2 border-l-2 pl-5"
+          style={{ borderColor: "var(--hairline)" }}
+        >
+          {shownSteps.map((step) => (
             <li key={step.id} className="spine relative">
-              <StepCard step={step} selected={selectedStepId === step.id} />
+              <StepCard step={step} selected={selectedStepId === step.id} showStageJump />
             </li>
           ))}
         </ol>
@@ -191,6 +209,7 @@ function TimelinePage() {
 }
 
 function FocusMode() {
+  const navigate = useNavigate();
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6 pb-24">
       <header className="space-y-3">
@@ -202,6 +221,14 @@ function FocusMode() {
         {/* Journey progress (mockup-d-focus sidebar) */}
         <OverallProgress />
       </header>
+      {/* At-risk objectives are also reachable from the focus view: they are
+          the one thing you must not miss while playing. Tapping one opens it on
+          the detail timeline. */}
+      <TimelineStrips
+        onGoTo={(s) => {
+          void navigate({ to: "/", search: { step: s.id } });
+        }}
+      />
       <FocusView />
     </div>
   );
@@ -217,7 +244,7 @@ function DetailMode() {
   const lastScrolledStep = useRef<string | null>(null);
 
   const visibleStepIds = useMemo(
-    () => status.idx.stepsSorted.filter((s) => status.isVisible(s, progress)).map((s) => s.id),
+    () => status.idx.stepsSorted.filter((s) => isDetailStep(s, progress)).map((s) => s.id),
     [progress],
   );
 
@@ -311,7 +338,7 @@ function DetailMode() {
           <a
             key={c.id}
             href={`#chapter-${c.id}`}
-            className="rounded-full border border-edge px-2 py-0.5 text-muted"
+            className="rounded-full border border-edge px-2 py-0.5 text-muted transition-colors duration-150 hover:border-ember hover:text-ember"
           >
             {c.name}
           </a>
@@ -337,7 +364,7 @@ function DetailMode() {
       {currentChapterId && (
         <button
           type="button"
-          className="tap fixed bottom-4 right-4 z-40 rounded-full border px-4 py-2 text-sm font-medium shadow-lg"
+          className="tap act fixed bottom-4 right-4 z-40 rounded-full border px-4 py-2 text-sm font-medium shadow-lg"
           style={{
             background: "var(--paper2)",
             borderColor: "var(--ember)",

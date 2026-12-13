@@ -7,6 +7,8 @@
  */
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { usePresence } from "./motion";
+
 export interface ConfirmDialogProps {
   open: boolean;
   title: string;
@@ -35,6 +37,8 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  // Stays mounted for one exit animation after `open` goes false.
+  const presence = usePresence(open);
 
   useEffect(() => {
     if (!open) return;
@@ -70,21 +74,26 @@ export function ConfirmDialog({
     };
   }, [open, onCancel]);
 
-  if (!open) return null;
+  if (!presence.mounted) return null;
+  // While the close animation runs the panel is neither a dialog nor reachable.
+  const exiting = presence.state === "exit";
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
+      className="dialog-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
+      data-state={presence.state}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
     >
       <div
         ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="dialog-title"
-        className="card w-full max-w-md p-5 shadow-2xl"
+        role={exiting ? undefined : "dialog"}
+        aria-modal={exiting ? undefined : true}
+        aria-hidden={exiting || undefined}
+        inert={exiting}
+        aria-labelledby={exiting ? undefined : "dialog-title"}
+        className="dialog-panel card w-full max-w-md p-5 shadow-2xl"
         style={{ boxShadow: `0 12px 40px var(--shadow)` }}
       >
         <h2 id="dialog-title" className="text-lg font-semibold">
@@ -97,14 +106,14 @@ export function ConfirmDialog({
           <button
             ref={cancelRef}
             type="button"
-            className="tap rounded-lg border border-edge px-4 sm:min-w-28"
+            className="tap act rounded-lg border border-edge px-4 sm:min-w-28"
             onClick={onCancel}
           >
             {cancelLabel}
           </button>
           <button
             type="button"
-            className="tap rounded-lg px-4 font-medium sm:min-w-28"
+            className="tap act rounded-lg px-4 font-medium sm:min-w-28"
             style={
               tone === "danger"
                 ? {

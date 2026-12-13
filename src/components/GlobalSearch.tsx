@@ -3,9 +3,10 @@
  * and boss names; results link to the step in the timeline (via onGoTo) and
  * are filtered by current visibility so every hit actually renders there.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { TYPE_LABELS, TypeIcon } from "./icons";
+import { usePresence } from "./motion";
 import { stepName } from "./StepCard";
 import { searchSteps } from "../lib/search";
 import { status, useProgress } from "../lib/store";
@@ -23,25 +24,35 @@ export function SearchResults({ query, onGoTo }: { query: string; onGoTo: (s: St
     [query, progress],
   );
 
-  if (query.trim().length < 2) return null;
+  const open = query.trim().length >= 2;
+  // Kept mounted for one exit animation so the list folds away — showing the
+  // results the user just saw rather than a fresh "No matches".
+  const presence = usePresence(open);
+  const lastHits = useRef(hits);
+  useEffect(() => {
+    if (open) lastHits.current = hits;
+  }, [open, hits]);
+  const shown = open ? hits : lastHits.current;
+  if (!presence.mounted) return null;
 
   return (
     <ul
       aria-label="Search results"
-      className="card absolute right-0 top-full z-40 mt-2 max-h-[60vh] w-full min-w-64 overflow-y-auto p-1 shadow-xl sm:w-96"
+      data-state={presence.state}
+      className="card pop absolute right-0 top-full z-40 mt-2 max-h-[60vh] w-full min-w-64 overflow-y-auto p-1 shadow-xl sm:w-96"
       style={{ boxShadow: `0 8px 32px var(--shadow)` }}
     >
-      {hits.length === 0 ? (
+      {shown.length === 0 ? (
         <li className="px-3 py-2 text-sm text-faint">No matches.</li>
       ) : (
-        hits.map(({ step, kind }) => {
+        shown.map(({ step, kind }) => {
           const quest = status.idx.questById.get(step.quest);
           const chapter = status.idx.chapterById.get(step.chapter);
           return (
             <li key={step.id}>
               <button
                 type="button"
-                className="tap flex w-full items-center gap-2.5 rounded-lg px-2 text-left"
+                className="tap row-act flex w-full items-center gap-2.5 px-2 text-left"
                 onClick={() => onGoTo(step)}
               >
                 <span
@@ -78,18 +89,16 @@ export function GlobalSearch({ onGoTo }: { onGoTo: (s: Step) => void }) {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search steps, characters, bosses…"
         aria-label="Search steps, characters, quests and bosses"
-        className="w-full rounded-lg border border-edge bg-paper2 px-3 text-sm"
+        className="field w-full rounded-lg border border-edge bg-paper2 px-3 text-sm"
         style={{ minHeight: 44 }}
       />
-      {query.trim().length >= 2 && (
-        <SearchResults
-          query={query}
-          onGoTo={(s) => {
-            setQuery("");
-            onGoTo(s);
-          }}
-        />
-      )}
+      <SearchResults
+        query={query}
+        onGoTo={(s) => {
+          setQuery("");
+          onGoTo(s);
+        }}
+      />
     </div>
   );
 }
