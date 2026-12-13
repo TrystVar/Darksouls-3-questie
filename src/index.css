@@ -195,6 +195,9 @@ button.chip::after {
     linear-gradient(var(--edge2), var(--edge2)) left bottom/2px 24px,
     linear-gradient(var(--edge2), var(--edge2)) right bottom/24px 2px,
     linear-gradient(var(--edge2), var(--edge2)) right bottom/2px 24px;
+  /* Without this the 24×2px bracket tiles repeat and paint the whole card
+     (mockup-d-focus has it; the port dropped it, which hid the boss hero). */
+  background-repeat: no-repeat;
   opacity: 0.6;
 }
 

@@ -111,6 +111,36 @@ describe("createProgressStore", () => {
     expect(store.get()).toEqual(defaultProgress());
   });
 
+  test("every update returns a new snapshot reference (useSyncExternalStore contract)", () => {
+    const store = createProgressStore(ds3, createMemoryStorage(), 0);
+    let notified = 0;
+    store.subscribe(() => notified++);
+    const before = store.get();
+    // Each mutating action must replace the snapshot: React's
+    // useSyncExternalStore skips re-renders when get() returns the same
+    // reference, which froze every button in the UI.
+    store.setDone("reach.cemetery_of_ash", true);
+    const afterDone = store.get();
+    expect(afterDone).not.toBe(before);
+    expect(afterDone.done).not.toBe(before.done);
+    store.setCounter("yoel_yuria.02", 3);
+    const afterCounter = store.get();
+    expect(afterCounter).not.toBe(afterDone);
+    expect(afterCounter.counters).not.toBe(afterDone.counters);
+    store.setRoute("anri_routes", "anri_route_1");
+    expect(store.get()).not.toBe(afterCounter);
+    store.clearRoute("anri_routes");
+    expect(store.get()).not.toBe(afterCounter);
+    store.updateSettings({ includeDlc: true });
+    expect(store.get()).not.toBe(afterCounter);
+    store.markKnown(["reach.cemetery_of_ash"]);
+    expect(store.get()).not.toBe(afterCounter);
+    store.resetProgress();
+    expect(store.get()).not.toBe(afterCounter);
+    // Every mutating action notifies subscribers exactly once.
+    expect(notified).toBe(7);
+  });
+
   test("clearRoute reverts a group to not chosen; markKnown records only new ids", () => {
     const store = createProgressStore(ds3, createMemoryStorage(), 0);
     store.setRoute("anri_routes", "anri_route_1");

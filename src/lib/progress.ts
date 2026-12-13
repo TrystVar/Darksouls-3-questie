@@ -241,7 +241,20 @@ export function createProgressStore(
   };
 
   const update: ProgressStore["update"] = (mutator) => {
-    mutator(state);
+    // Apply the mutation to a copy so `get()` returns a NEW reference after
+    // every change. Components bind with useSyncExternalStore, which only
+    // re-renders when the snapshot reference changes — mutating in place
+    // would update storage but leave the UI frozen.
+    const next: Progress = {
+      ...state,
+      done: { ...state.done },
+      counters: { ...state.counters },
+      routes: { ...state.routes },
+      settings: { ...state.settings },
+      known: { ...state.known },
+    };
+    mutator(next);
+    state = next;
     schedulePersist();
     emit();
   };
