@@ -86,6 +86,11 @@ export function SettingsPanel() {
 
       <Section title="Behaviour">
         <SettingToggle
+          settingKey="focusMode"
+          label="Focus mode"
+          description="Open the timeline one objective at a time. Turn off to always load the full timeline view."
+        />
+        <SettingToggle
           settingKey="autoScroll"
           label="Auto-scroll to current chapter"
           description="On load, jump the timeline to where you are in the game."

@@ -17,6 +17,8 @@ export interface Settings {
   hideCompleted: boolean;
   showUnverified: boolean;
   autoScroll: boolean;
+  /** Home page layout: focus view (one objective at a time) when true, full timeline ("detail") when false. */
+  focusMode: boolean;
 }
 
 export interface Progress {
@@ -37,6 +39,7 @@ export function defaultSettings(): Settings {
     hideCompleted: false,
     showUnverified: true,
     autoScroll: true,
+    focusMode: true,
   };
 }
 
@@ -125,6 +128,7 @@ export function sanitizeProgress(raw: unknown, d: Ds3Data): Progress {
     hideCompleted: asBool(s.hideCompleted, base.settings.hideCompleted),
     showUnverified: asBool(s.showUnverified, base.settings.showUnverified),
     autoScroll: asBool(s.autoScroll, base.settings.autoScroll),
+    focusMode: asBool(s.focusMode, base.settings.focusMode),
   };
 
   return { v: PROGRESS_VERSION, done, counters, routes, settings };

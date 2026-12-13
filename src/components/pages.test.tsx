@@ -115,7 +115,7 @@ test("Conflicts index shows the legend, all conflicts and referencing steps", ()
 test("Settings panel exposes every setting, all route groups and data actions", () => {
   store.reset();
   const html = text(wrap(<SettingsPanel />));
-  assert.equal((html.match(/role="switch"/g) ?? []).length, 5);
+  assert.equal((html.match(/role="switch"/g) ?? []).length, 6);
   for (const group of ds3.route_groups) {
     assert.ok(html.includes(group.label));
   }

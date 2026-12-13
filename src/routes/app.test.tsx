@@ -16,6 +16,7 @@ import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/rea
 
 import { NotFound } from "../not-found";
 import { ds3 } from "../lib/model";
+import { store } from "../lib/store";
 
 const genPath = join(import.meta.dir, "../routeTree.gen.ts");
 
@@ -42,7 +43,25 @@ function countChapterSections(html: string): number {
 }
 
 describe.skipIf(!existsSync(genPath))("app routes (SSR through the real router)", () => {
-  test("timeline renders the chapters, Do-now panel, search and footer sources", async () => {
+  test("timeline defaults to the focus view: one area, hero objective, Also Open rail", async () => {
+    store.reset();
+    const html = text(await renderApp("/"));
+    assert.ok(html.includes("Area 1 of"));
+    assert.ok(html.includes("Cemetery of Ash"));
+    assert.ok(html.includes("Begin in the Cemetery of Ash."));
+    assert.ok(html.includes("Also Open"));
+    // The detail view's panels are not part of the focus layout.
+    assert.ok(!html.includes("Do now"));
+    assert.ok(!html.includes("Missable now"));
+    assert.ok(html.includes("Search steps, characters, bosses"));
+    assert.ok(html.includes("Sources and unverified details"));
+    assert.ok(html.includes(`data v${ds3.meta.version}`));
+    store.reset();
+  });
+
+  test("timeline detail view renders the chapters, Do-now panel and strips", async () => {
+    store.reset();
+    store.updateSettings({ focusMode: false });
     const html = text(await renderApp("/"));
     const sections = countChapterSections(html);
     // base game only (DLC off by default): every non-DLC chapter with steps
@@ -52,9 +71,7 @@ describe.skipIf(!existsSync(genPath))("app routes (SSR through the real router)"
     assert.ok(sections >= expected, `expected >= ${expected} chapter sections, got ${sections}`);
     assert.ok(html.includes("Do now"));
     assert.ok(html.includes("Missable now"));
-    assert.ok(html.includes("Search steps, characters, bosses"));
-    assert.ok(html.includes("Sources and unverified details"));
-    assert.ok(html.includes(`data v${ds3.meta.version}`));
+    store.reset();
   });
 
   test("quest log lists quests grouped by category and deep-links to a quest", async () => {

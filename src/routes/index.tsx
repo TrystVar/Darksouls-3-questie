@@ -1,11 +1,17 @@
 /**
- * Timeline (spec §10): the home page. Do-now panel, overall progress, the
- * Missable/Warnings strips, then collapsible chapters with their steps on a
- * vertical spine. Collapsed chapters don't render their cards (lazy render),
- * the first incomplete chapter is marked “You are here”, and j/k/space drive
- * the timeline by keyboard.
+ * Home page, two layouts (docs/mockups):
+ * - "Focus" (mockup-d-focus.html, default): one area at a time with a single
+ *   hero objective and an "Also Open" rail (components/FocusView.tsx).
+ * - "Detail" (mockup-b-tracker.html, spec §10): Do-now panel, Missable/Warnings
+ *   strips, then collapsible chapters with their steps on a vertical spine.
+ *   Collapsed chapters don't render their cards (lazy render), the first
+ *   incomplete chapter is marked “You are here”, and j/k/space drive the
+ *   timeline by keyboard.
+ * The choice persists in settings (focusMode); deep links (/?step=…) always
+ * open the detail view.
  */
 import { createFileRoute } from "@tanstack/react-router";
+import { FocusView } from "../components/FocusView";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { DoNowPanel } from "../components/DoNowPanel";
@@ -24,8 +30,39 @@ export const Route = createFileRoute("/")({
   component: TimelinePage,
 });
 
-/** Filter chips shared by the timeline quick bar and (later) the Settings page. */
-function FilterBar() {
+/** Focus (default) vs Detail switch for the home page layout. */
+function ViewToggle() {
+  const progress = useProgress();
+  const focus = progress.settings.focusMode;
+  const btn = (active: boolean) =>
+    `tap rounded-lg border px-3 py-1 text-xs font-medium ${
+      active ? "" : "border-edge text-muted"
+    }`;
+  return (
+    <div role="group" aria-label="Timeline layout" className="flex gap-1 self-center">
+      <button
+        type="button"
+        aria-pressed={focus}
+        className={btn(focus)}
+        style={focus ? { borderColor: "var(--ember)", color: "var(--ember)" } : undefined}
+        onClick={() => store.updateSettings({ focusMode: true })}
+      >
+        Focus
+      </button>
+      <button
+        type="button"
+        aria-pressed={!focus}
+        className={btn(!focus)}
+        style={!focus ? { borderColor: "var(--ember)", color: "var(--ember)" } : undefined}
+        onClick={() => store.updateSettings({ focusMode: false })}
+      >
+        Detail
+      </button>
+    </div>
+  );
+}
+
+/** Filter chips shared by the timeline quick bar and (later) the Settings page. */function FilterBar() {
   const progress = useProgress();
   const s = progress.settings;
   const chips: [keyof typeof s, string][] = [
@@ -144,6 +181,32 @@ function Chapter({
 
 function TimelinePage() {
   const progress = useProgress();
+  const { step: stepParam } = Route.useSearch();
+
+  // Deep links (/?step=…) always open the detail view: they scroll to the
+  // step's card, which the focus view (one hero card at a time) cannot show
+  // when the step is completed, locked or in another area.
+  if (progress.settings.focusMode && !stepParam) return <FocusMode />;
+  return <DetailMode />;
+}
+
+function FocusMode() {
+  return (
+    <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6 pb-24">
+      <header className="space-y-3">
+        <div className="flex items-center gap-3">
+          <h1 className="min-w-0 flex-1 text-xl font-semibold">{ds3.meta.title}</h1>
+          <ViewToggle />
+        </div>
+        <FilterBar />
+      </header>
+      <FocusView />
+    </div>
+  );
+}
+
+function DetailMode() {
+  const progress = useProgress();
   const { toggleStep } = useStepActions();
   const { step: stepParam } = Route.useSearch();
   const currentChapterId = status.currentChapterId(progress);
@@ -230,7 +293,10 @@ function TimelinePage() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-6 pb-24">
       <header className="space-y-3">
-        <h1 className="text-xl font-semibold">{ds3.meta.title}</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="min-w-0 flex-1 text-xl font-semibold">{ds3.meta.title}</h1>
+          <ViewToggle />
+        </div>
         <FilterBar />
         <OverallProgress />
       </header>

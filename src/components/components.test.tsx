@@ -9,6 +9,7 @@ import { test } from "bun:test";
 import assert from "node:assert";
 
 import { DoNowPanel } from "./DoNowPanel";
+import { FocusView } from "./FocusView";
 import { RouteSelector } from "./RouteSelector";
 import { StepActionsProvider } from "./StepActions";
 import { StepCard } from "./StepCard";
@@ -22,6 +23,11 @@ function wrap(ui: React.ReactNode) {
       <StepActionsProvider>{ui}</StepActionsProvider>
     </StoreProvider>,
   );
+}
+
+/** Strip React SSR comment markers between adjacent text nodes, unescape quotes. */
+function text(html: string): string {
+  return html.replace(/<!--.*?-->/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
 }
 
 test("StepCard renders a boss step with its boss name and a checkbox", () => {
@@ -94,4 +100,79 @@ test("Missable strip lists at-risk deadline steps on a fresh load", () => {
 test("RouteSelector renders one radio per option", () => {
   const html = wrap(<RouteSelector groupId="anri_routes" />);
   assert.equal((html.match(/role="radio"/g) ?? []).length, 2);
+});
+
+test("FocusView shows the first available objective as the hero on a fresh load", () => {
+  store.reset();
+  const html = text(wrap(<FocusView />));
+  assert.ok(html.includes("Area 1 of"));
+  assert.ok(html.includes("Cemetery of Ash"));
+  assert.ok(html.includes("Begin in the Cemetery of Ash."));
+  assert.ok(html.includes('role="checkbox"'));
+  assert.ok(html.includes("Also Open"));
+  store.reset();
+});
+
+/** Complete every non-optional step up to and including reaching the Undead Settlement. */
+function progressToSettlement() {
+  store.reset();
+  for (const id of [
+    "reach.cemetery_of_ash",
+    "boss.iudex_gundyr",
+    "reach.firelink_shrine",
+    "hawkwood.01",
+    "hawkwood.02",
+    "reach.high_wall",
+    "greirat.01",
+    "greirat.02",
+    "greirat.03",
+    "reach.tower_on_the_wall",
+    "leonhard.01",
+    "boss.vordt",
+    "reach.undead_settlement",
+  ]) {
+    store.setDone(id, true);
+  }
+}
+
+test("FocusView shows the hero objective and the other open paths in Also Open", () => {
+  progressToSettlement();
+  const html = text(wrap(<FocusView />));
+  // current area is the Undead Settlement; yoel_yuria.01 is the first open step
+  assert.ok(html.includes("Undead Settlement"));
+  assert.ok(html.includes("Find Yoel of Londor"));
+  // parallel open paths land in the rail
+  assert.ok(html.includes("Talk to Siegward on the elevator"));
+  store.reset();
+});
+
+test("FocusView pins the hero to a requested open objective", () => {
+  progressToSettlement();
+  const html = text(wrap(<FocusView focusStepId="siegward.01" />));
+  const heroAt = html.indexOf('id="focus-siegward.01"');
+  const pillAt = html.indexOf("Find Yoel of Londor");
+  assert.ok(heroAt !== -1, "hero card missing");
+  assert.ok(pillAt !== -1, "pill missing");
+  assert.ok(heroAt < pillAt, "focused step should be the hero, not a pill");
+  store.reset();
+});
+
+test("FocusView shows the area-clear state with a Travel button", () => {
+  store.reset();
+  store.setDone("reach.cemetery_of_ash", true);
+  store.setDone("boss.iudex_gundyr", true);
+  const html = text(wrap(<FocusView chapterId="cemetery_of_ash" />));
+  assert.ok(html.includes("Area clear"));
+  assert.ok(html.includes("Travel — Firelink Shrine"));
+  store.reset();
+});
+
+test("FocusView renders a counter for counted steps", () => {
+  progressToSettlement();
+  store.setDone("yoel_yuria.01", true);
+  const html = text(wrap(<FocusView focusStepId="yoel_yuria.02" />));
+  assert.ok(html.includes("Increase count"));
+  assert.ok(html.includes("Decrease count"));
+  assert.ok(html.includes("0/5"));
+  store.reset();
 });
