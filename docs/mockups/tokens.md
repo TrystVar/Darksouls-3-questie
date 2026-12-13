@@ -20,9 +20,9 @@ Dark (“boreal night”) is the default; first load follows
 | Strong border | `#4a6478` | `#4a6478` | `--edge2` | `border-edge2` |
 | Text (primary) | `#dce8f2` | `#1a2836` | `--ink` | `text-ink` |
 | Text (secondary) | `#a4bccd` | `#3e5568` | `--muted` | `text-muted` |
-| Text (tertiary) | `#7c94a8` | `#5a7488` | `--faint` | `text-faint` |
+| Text (tertiary) | `#7c94a8` | `#5a7086` | `--faint` | `text-faint` |
 | Accent (gold) | `#9fc9e4` | `#2e5a7a` | `--gold` | `text-gold`, `border-gold` |
-| Accent (ember) | `#5fa8d0` | `#3e789c` | `--ember` | `text-ember`, `border-ember` |
+| Accent (ember) | `#5fa8d0` | `#3c7498` | `--ember` | `text-ember`, `border-ember` |
 | Success | `#7db88a` | `#4e7050` | `--ok` | `text-ok`, `bg-ok` |
 | Hairline | `rgba(126,148,168,.22)` | `rgba(74,100,120,.3)` | `--hairline` | — |
 | Shadow | `rgba(4,10,18,.65)` | `rgba(30,50,70,.3)` | `--shadow` | — |
@@ -35,10 +35,10 @@ glyph and a text label (see `src/components/severities.tsx` and the legend in
 
 | Severity | Dark | Light | CSS variable | Tailwind utility | Glyph |
 |---|---|---|---|---|---|
-| `fatal` | `#e06c6c` | `#a03030` | `--sev-fatal` | `text-fatal` | ✕ |
-| `missable` | `#d9a848` | `#8a6414` | `--sev-missable` | `text-missable` | ⏳ |
+| `fatal` | `#e87a6e` | `#a03030` | `--sev-fatal` | `text-fatal` | ✕ |
+| `missable` | `#d9a848` | `#865416` | `--sev-missable` | `text-missable` | ⏳ |
 | `exclusive` | `#b48ce0` | `#6a4e8a` | `--sev-exclusive` | `text-exclusive` | ⚡ |
-| `warning` | `#6ca8e0` | `#3e6a96` | `--sev-warning` | `text-sevwarning` | ⚠ |
+| `warning` | `#6ca8e0` | `#406098` | `--sev-warning` | `text-sevwarning` | ⚠ |
 
 ## Typography
 

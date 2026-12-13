@@ -18,7 +18,9 @@
   --gold: #9fc9e4;
   --ember: #5fa8d0;
   --ok: #7db88a;
-  --sev-fatal: #e06c6c;
+  /* Severity colors tuned to ≥ 4.5:1 contrast on cards and on their chip
+     backgrounds in both themes (see src/lib/contrast.test.ts). */
+  --sev-fatal: #e87a6e;
   --sev-missable: #d9a848;
   --sev-exclusive: #b48ce0;
   --sev-warning: #6ca8e0;
@@ -34,14 +36,14 @@
   --edge2: #4a6478;
   --ink: #1a2836;
   --muted: #3e5568;
-  --faint: #5a7488;
+  --faint: #5a7086;
   --gold: #2e5a7a;
-  --ember: #3e789c;
+  --ember: #3c7498;
   --ok: #4e7050;
   --sev-fatal: #a03030;
-  --sev-missable: #8a6414;
+  --sev-missable: #865416;
   --sev-exclusive: #6a4e8a;
-  --sev-warning: #3e6a96;
+  --sev-warning: #406098;
   --hairline: rgba(74, 100, 120, 0.3);
   --shadow: rgba(30, 50, 70, 0.3);
 }
@@ -130,6 +132,20 @@
 }
 .chip-warning {
   --chip: var(--sev-warning);
+}
+
+/*
+ * Chip buttons (conflict chips, deadline badges) keep their compact pill
+ * visually but extend their hit area to the 44×44px minimum (spec §12) via a
+ * transparent pseudo-element.
+ */
+button.chip {
+  position: relative;
+}
+button.chip::after {
+  content: "";
+  position: absolute;
+  inset: -11px -6px;
 }
 
 /* Vertical timeline spine between step cards. */
