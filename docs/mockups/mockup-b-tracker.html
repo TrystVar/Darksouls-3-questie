@@ -51,6 +51,10 @@ h2{color:var(--gold)}
 .strip-item.warn{border-left-color:var(--fatal)}
 .strip-badge{font-size:.66rem;text-transform:uppercase;padding:1px 5px;border-radius:2px;background:var(--missable);color:#201200;margin-right:4px}
 .strip-item.missed .strip-badge,.strip-item.warn .strip-badge{background:var(--fatal);color:#fff}
+.strip-note{color:var(--muted);font-size:.75rem;margin:4px 2px 0}
+.donow-cap .donow-item:nth-child(n+13){display:none}
+.donow-cap.show-all .donow-item{display:flex}
+.donow-more{display:block;width:100%;background:var(--panel2);border:1px solid var(--line);border-top:none;color:var(--gold);padding:8px 12px;font:inherit;font-size:.78rem;cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
 .chapter{border:1px solid var(--line);margin:14px 0;background:var(--panel)}
 .chapter summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:0 12px;background:linear-gradient(180deg,var(--head),var(--panel));border-bottom:1px solid var(--line)}
 .chapter summary::-webkit-details-marker{display:none}
@@ -322,8 +326,35 @@ h2{color:var(--gold)}
         <div class="step-meta"><span class="badge">Optional</span><span class="badge char">Yellowfinger Heysel</span><span class="badge unverified" title="This detail was not fully verified against multiple sources.">⚠ Unverified detail</span></div>
       </div>
     </div>
-    
+
   </article>
+  <header class="panel-h" style="margin-top:18px"><h2>Do-now cap</h2><span class="panel-sub">long playthrough — panel capped at 12 items, “Show all” expands</span></header>
+  <section class="donow" aria-label="Do-now cap demo">
+    <ul class="donow-list donow-cap">
+      <li class="donow-item pinned"><span class="dicon" title="Use">⚿</span><span class="dtext"><em>Yoel of Londor</em> — Draw Out True Strength (2/5).</span><a class="djump" href="#step-yoel_yuria.02"><span class="pin-badge">⚠ At risk</span></a></li>
+      <li class="donow-item"><span class="dicon" title="Collect">⊞</span><span class="dtext"><em>Greirat of the Undead Settlement</em> — Cut down the hanging body for Loretta’s Bone.</span><a class="djump" href="#step-greirat.04" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Talk">❟</span><span class="dtext"><em>Siegward of Catarina</em> — Talk to Siegward on the elevator by the giant archer.</span><a class="djump" href="#step-siegward.01" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Talk">❟</span><span class="dtext"><em>Anri of Astora</em> — Talk to Anri by the Halfway Fortress bonfire.</span><a class="djump" href="#" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Talk">❟</span><span class="dtext"><em>Horace the Hushed</em> — Talk to Horace by the Halfway Fortress bonfire.</span><a class="djump" href="#" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Talk">❟</span><span class="dtext"><em>Eygon of Carim</em> — Talk to Eygon outside Irina’s cell in the Settlement.</span><a class="djump" href="#" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Give">✋</span><span class="dtext"><em>Irina of Carim</em> — Bring Irina to Firelink Shrine.</span><a class="djump" href="#" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Free">⚿</span><span class="dtext"><em>Cornyx of the Great Swamp</em> — Free Cornyx from the cage on the roof.</span><a class="djump" href="#" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Buy">⚂</span><span class="dtext"><em>Shrine Handmaid</em> — Buy the Tower Key from the Handmaid.</span><a class="djump" href="#" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Give">✋</span><span class="dtext"><em>Ludleth of Courland</em> — Give a boss soul to Ludleth for transposing.</span><a class="djump" href="#" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Kill">☠</span><span class="dtext"><em>Firelink Shrine</em> — Defeat the Sword Master for his summon sign.</span><a class="djump" href="#" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Summon">☷</span><span class="dtext"><em>Yellowfinger Heysel</em> — Use Heysel’s summon sign near the Old Wolf.</span><a class="djump" href="#step-heysel.04" aria-label="Jump to step">→</a></li>
+      <li class="donow-item"><span class="dicon" title="Look">◈</span><span class="dtext"><em>Undead Settlement</em> — Pick up the Estus Flask Shard by the burning tree.</span><a class="djump" href="#" aria-label="Jump to step">→</a></li>
+    </ul>
+    <button class="donow-more" type="button" onclick="var l=this.closest('.donow').querySelector('.donow-list');l.classList.add('show-all');this.remove()">Show all — 1 more</button>
+  </section>
+  <header class="panel-h" style="margin-top:18px"><h2>Strips — empty &amp; collapsed states</h2><span class="panel-sub">zero-count strips render collapsed; populated strips collapse on click</span></header>
+  <section class="strips" aria-label="Strip empty and collapsed states">
+    <details class="strip"><summary>Missable now <span class="count">0</span></summary></details>
+    <details class="strip"><summary>Warnings <span class="count warn-count">0</span></summary></details>
+    <p class="strip-note">Empty state: collapsed, zero count, no entries.</p>
+    <details class="strip"><summary>Missable now <span class="count">2</span></summary><div class="strip-body"><a class="strip-item at-risk" href="#step-yoel_yuria.02"><span class="strip-badge">At risk</span> Yoel of Londor — do before Abyss Watchers</a><a class="strip-item missed" href="#step-orbeck.03"><span class="strip-badge">Missed</span> Orbeck of Vinheim — do before Abyss Watchers</a></div></details>
+    <p class="strip-note">Populated but collapsed (user clicked the strip header).</p>
+  </section>
   </section><footer class="footer">
     <p><strong>Dark Souls III — Side Quest Timeline</strong> · data v1.0.0 · <a href="#conflicts">Conflicts reference</a></p>
     <p class="muted">Sources: Fextralife Dark Souls 3 wiki (Side quests) · TheGamer Anri of Astora walkthrough · quacksouls ds3 walkthrough · assorted community walkthroughs. Some details are unverified and marked as such.</p>
