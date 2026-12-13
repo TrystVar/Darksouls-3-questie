@@ -10,8 +10,7 @@ progress lives in `localStorage`, and the site is a static build deployed to Git
 
 - **Stack:** Vite · React 19 · TypeScript · Tailwind CSS 4 · TanStack Router
 - **Data:** `src/data/ds3_quests.json` (v1.0.0) — the single source of truth
-- **Deploy target:** <https://trystvar.github.io/Darksouls-3-questie/> (see
-  [Deployment](#deployment) — Pages must be enabled for the repository first)
+- **Live site:** <https://trystvar.github.io/Darksouls-3-questie/>
 
 ## Quick start
 
@@ -201,18 +200,26 @@ and `bun run build` refuses to build with it.
 manual dispatch): Bun install, `bun run build` (validator included), upload `dist/`, then
 `actions/deploy-pages`.
 
-**Prerequisites, once per repository:**
+**Prerequisites, once per repository** (both are already done for this repository):
 
-1. Pages must be available for the repository. Pages requires a **public** repository on
-   GitHub Free; private repositories need GitHub Pro, Team or Enterprise. This repository is
-   private, so it needs Pro (or to be made public) before Pages can be enabled.
-2. **Settings → Pages → Source → GitHub Actions.** This is a one-time owner step. The workflow
-   deliberately does not use `actions/configure-pages`: it cannot create the Pages site with
-   the workflow token ("Resource not accessible by integration") and it fails the whole job
-   while Pages is off, while the base path already comes from `BASE_PATH` below.
+1. Pages must be available for the repository. On GitHub Free that means a **public**
+   repository; private repositories need GitHub Pro, Team or Enterprise. This repository is
+   public (and the site it publishes is public either way — a paid plan only lifts the
+   restriction on publishing from a private repository).
+2. **Settings → Pages → Source → GitHub Actions.** This is a one-time owner step: the workflow
+   token cannot create the Pages site itself (`Resource not accessible by integration`). The
+   workflow still runs `actions/configure-pages` with `enablement: true` as a best effort, with
+   `continue-on-error` so it cannot fail the build, and the base path comes from `BASE_PATH`
+   below rather than from that action.
 
 Until Pages is enabled, the `build` job stays green and only the `deploy` job fails with
-"Ensure GitHub Pages has been enabled" — the app is not the problem.
+"Ensure GitHub Pages has been enabled" — the app is not the problem. After enabling it, re-run
+the workflow (`Re-run all jobs` on the last run, or any push).
+
+Pages has no server-side rewrites, so a hard load of a deep link such as
+`/Darksouls-3-questie/quests/anri_horace` answers **HTTP 404 carrying the `404.html` shell**, and
+the client router then renders the right page. In-app navigation is unaffected; only the status
+code of a cold deep-link request reads 404.
 
 GitHub Pages serves this project site under `/Darksouls-3-questie/`, so:
 
