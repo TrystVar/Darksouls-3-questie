@@ -10,7 +10,7 @@ progress lives in `localStorage`, and the site is a static build deployed to Git
 
 - **Stack:** Vite · React 19 · TypeScript · Tailwind CSS 4 · TanStack Router
 - **Data:** `src/data/ds3_quests.json` (v1.0.0) — the single source of truth
-- **Deploy target:** <https://trystvar.github.io/Darksoul-3-questie/> (see
+- **Deploy target:** <https://trystvar.github.io/Darksouls-3-questie/> (see
   [Deployment](#deployment) — Pages must be enabled for the repository first)
 
 ## Quick start
@@ -203,38 +203,41 @@ upload `dist/`, then `actions/deploy-pages`.
 
 **Prerequisites, once per repository:**
 
-1. Mapping a project site needs Pages available for the repository. Pages requires a
-   **public** repository on GitHub Free; private repositories need GitHub Pro, Team or
-   Enterprise. Currently this repository is private, so Pages cannot be enabled yet — make
-   it public or upgrade the plan first.
-2. **Settings → Pages → Source → GitHub Actions.** The workflow runs
-   `actions/configure-pages` with `enablement: true`, which also turns Pages on itself when
-   the token is allowed to, so this step is usually automatic.
+1. Pages must be available for the repository. Pages requires a **public** repository on
+   GitHub Free; private repositories need GitHub Pro, Team or Enterprise. This repository is
+   private, so it needs Pro (or to be made public) before Pages can be enabled.
+2. **Settings → Pages → Source → GitHub Actions.** This is a one-time owner step: the workflow
+   token cannot create the Pages site itself (an `enablement: true` on
+   `actions/configure-pages` fails with "Resource not accessible by integration"), so the
+   workflow only resolves the base path and leaves enabling to you.
 
-GitHub Pages serves this project site under `/Darksoul-3-questie/`, so:
+Until Pages is enabled, the `build` job stays green and the `deploy` job fails with
+"Ensure GitHub Pages has been enabled" — the app is not the problem.
 
-- `vite.config.ts` sets `base` from `BASE_PATH = "/Darksoul-3-questie"` and, at the end of the
+GitHub Pages serves this project site under `/Darksouls-3-questie/`, so:
+
+- `vite.config.ts` sets `base` from `BASE_PATH = "/Darksouls-3-questie"` and, at the end of the
   build, copies `dist/index.html` to `dist/404.html` and writes `dist/.nojekyll`. The `404.html`
   copy is what lets the client-side router pick up deep links such as
-  `/Darksoul-3-questie/quests/anri_horace`; `.nojekyll` stops Pages' Jekyll step from touching
+  `/Darksouls-3-questie/quests/anri_horace`; `.nojekyll` stops Pages' Jekyll step from touching
   the bundle.
 - `src/router.tsx` derives the router `basepath` from the same `BASE_URL`, so links work in dev
   (`/`) and in production (the project path) without a code change.
 
 If the repository is renamed, update `BASE_PATH` in `vite.config.ts` and the base path follows
-everywhere.
+everywhere. (It currently tracks the rename from `Darksoul-3-questie` to `Darksouls-3-questie`.)
 
 **Verifying a deploy**
 
 ```sh
-bun run build && bun run preview   # production bundle under /Darksoul-3-questie/
+bun run build && bun run preview   # production bundle under /Darksouls-3-questie/
 ls dist                           # index.html, 404.html, .nojekyll, assets/, favicon.svg
 ```
 
-- `dist/index.html` must reference `/Darksoul-3-questie/assets/…` (a missing prefix means
+- `dist/index.html` must reference `/Darksouls-3-questie/assets/…` (a missing prefix means
   `base` regressed and every asset would 404 on Pages).
 - `dist/404.html` must be identical to `dist/index.html`.
-- After pushing, `gh run list --repo TrystVar/Darksoul-3-questie` should show both jobs green;
+- After pushing, `gh run list --repo TrystVar/Darksouls-3-questie` should show both jobs green;
   the deploy job prints the page URL. A `deploy` failure with "Ensure GitHub Pages has been
   enabled" means prerequisite 1 or 2 above is still missing.
 
