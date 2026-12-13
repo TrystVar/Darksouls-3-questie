@@ -1,0 +1,113 @@
+import { describe, expect, test } from "bun:test";
+import { ds3 } from "./model";
+import {
+  createMemoryStorage,
+  createProgressStore,
+  defaultProgress,
+  exportProgress,
+  loadProgress,
+  parseImportedProgress,
+  sanitizeProgress,
+  STORAGE_KEY,
+  type Progress,
+} from "./progress";
+
+describe("sanitizeProgress", () => {
+  test("drops ids that no longer exist in the JSON", () => {
+    const dirty = {
+      v: 1,
+      done: { "reach.cemetery_of_ash": true, "bogus.step": true },
+      counters: { "yoel_yuria.02": 99, "bogus.step": 3 },
+      routes: { anri_routes: "anri_route_1", bogus_group: "x", heysel_vs_sirris: "not_an_option" },
+      settings: { includeDlc: true, hideCompleted: "yes" },
+    };
+    const p = sanitizeProgress(dirty, ds3);
+    expect(Object.keys(p.done)).toEqual(["reach.cemetery_of_ash"]);
+    // counter clamped to the step's count (5)
+    expect(p.counters["yoel_yuria.02"]).toBe(5);
+    expect(p.counters["bogus.step"]).toBeUndefined();
+    expect(p.routes).toEqual({ anri_routes: "anri_route_1" });
+    expect(p.settings.includeDlc).toBe(true);
+    expect(p.settings.hideCompleted).toBe(false); // wrong type -> default
+  });
+
+  test("garbage input returns defaults, never throws", () => {
+    for (const bad of [null, 42, "str", [], { done: "x" }]) {
+      const p = sanitizeProgress(bad, ds3);
+      expect(p.v).toBe(1);
+      expect(p.settings.includeOptional).toBe(true);
+    }
+  });
+});
+
+describe("load / storage", () => {
+  test("corrupted JSON in storage falls back to defaults and reports unavailable", () => {
+    const storage = createMemoryStorage();
+    storage.setItem(STORAGE_KEY, "{not json");
+    const { progress, storageAvailable } = loadProgress(ds3, storage);
+    expect(progress.done).toEqual({});
+    expect(storageAvailable).toBe(false);
+  });
+
+  test("round-trip: export -> import is the exact same progress (acceptance 10)", () => {
+    const p: Progress = defaultProgress();
+    p.done["boss.iudex_gundyr"] = true;
+    p.counters["yoel_yuria.02"] = 3;
+    p.routes["anri_routes"] = "anri_route_1";
+    p.settings.includeDlc = true;
+    const json = exportProgress(p);
+    const back = parseImportedProgress(json, ds3);
+    expect(back).toEqual(p);
+  });
+
+  test("import rejects non-object JSON", () => {
+    expect(() => parseImportedProgress("[1,2]", ds3)).toThrow();
+    expect(() => parseImportedProgress("42", ds3)).toThrow();
+  });
+});
+
+describe("createProgressStore", () => {
+  test("persists to storage (debounced) and notifies subscribers", async () => {
+    const storage = createMemoryStorage();
+    const store = createProgressStore(ds3, storage, 10);
+    let notified = 0;
+    store.subscribe(() => notified++);
+    store.setDone("reach.cemetery_of_ash", true);
+    expect(store.get().done["reach.cemetery_of_ash"]).toBe(true);
+    expect(notified).toBe(1);
+    store.flush();
+    const raw = storage.getItem(STORAGE_KEY);
+    expect(raw).toContain("reach.cemetery_of_ash");
+    expect(store.storageAvailable).toBe(true);
+  });
+
+  test("reload from storage restores state; unknown ids dropped on data update", () => {
+    const storage = createMemoryStorage();
+    const s1 = createProgressStore(ds3, storage, 0);
+    s1.setDone("reach.cemetery_of_ash", true);
+    s1.setRoute("anri_routes", "anri_route_2");
+    s1.updateSettings({ includeDlc: true });
+    const s2 = createProgressStore(ds3, storage, 0);
+    expect(s2.get().done["reach.cemetery_of_ash"]).toBe(true);
+    expect(s2.get().routes["anri_routes"]).toBe("anri_route_2");
+    expect(s2.get().settings.includeDlc).toBe(true);
+  });
+
+  test("counter clamps to step count; reset clears everything", () => {
+    const store = createProgressStore(ds3, createMemoryStorage(), 0);
+    store.setCounter("yoel_yuria.02", 99);
+    expect(store.get().counters["yoel_yuria.02"]).toBe(5);
+    store.setDone("reach.cemetery_of_ash", true);
+    store.reset();
+    expect(store.get()).toEqual(defaultProgress());
+  });
+
+  test("importJson applies a valid file and throws on garbage", () => {
+    const store = createProgressStore(ds3, createMemoryStorage(), 0);
+    const p = defaultProgress();
+    p.done["boss.abyss_watchers"] = true;
+    store.importJson(exportProgress(p));
+    expect(store.get().done["boss.abyss_watchers"]).toBe(true);
+    expect(() => store.importJson("nope{")).toThrow();
+  });
+});
