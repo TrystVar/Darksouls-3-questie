@@ -1,0 +1,323 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup A — Ember · DS3 Quest Timeline</title><style>
+:root{--bg:#0d0a07;--bg2:#14100b;--panel:#171310;--line:#3a2c1c;--ink:#e8dcc4;--muted:#9c8b6e;--gold:#c9a962;--ember:#d97b29;--fatal:#e05252;--missable:#d9a03f;--exclusive:#a86fd6;--warning:#5b9bd5;--ok:#7da05c;}
+[data-theme="light"]{--bg:#f4eee0;--bg2:#ece4d2;--panel:#faf6ec;--line:#cbbc9c;--ink:#2c2416;--muted:#7a6c52;--gold:#8a6d2f;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif;background-image:radial-gradient(1200px 500px at 50% -100px,rgba(217,123,41,.10),transparent)}
+a{color:var(--gold)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+.nav{display:flex;align-items:center;gap:18px;padding:14px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.nav-brand{font-variant:small-caps;letter-spacing:.14em;font-size:1.05rem;color:var(--gold)}
+.nav-brand span{color:var(--muted);font-size:.85rem;letter-spacing:.08em;margin-left:.5em}
+.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--muted);text-decoration:none;padding:10px 12px;font-variant:small-caps;letter-spacing:.1em;border-bottom:2px solid transparent}
+.nav-links a.active{color:var(--gold);border-bottom-color:var(--ember)}
+.theme-toggle{background:none;border:1px solid var(--line);color:var(--muted);border-radius:50%;width:38px;height:38px;cursor:pointer}
+h1,h2{font-variant:small-caps;letter-spacing:.12em;font-weight:normal}
+h2{font-size:1rem;color:var(--gold);margin:0}
+.panel-sub{color:var(--muted);font-size:.8rem;font-style:italic}
+.progress-block{margin:22px 0}
+.progress-row{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:6px;letter-spacing:.06em}
+.progress-bar{height:10px;background:var(--bg2);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--ember),var(--gold))}
+.donow,.states{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:18px 0;box-shadow:0 0 24px rgba(217,123,41,.06) inset}
+.panel-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+.donow-list{list-style:none;margin:0;padding:0}
+.donow-item{display:flex;gap:10px;align-items:baseline;padding:9px 4px;border-bottom:1px dashed color-mix(in srgb,var(--line) 60%,transparent)}
+.donow-item:last-child{border-bottom:none}
+.donow-item.pinned{background:color-mix(in srgb,var(--missable) 8%,transparent);border-radius:3px}
+.dicon{color:var(--ember);width:1.4em;text-align:center}
+.dtext{flex:1;font-size:.95rem}
+.dtext em{color:var(--gold);font-style:normal;font-size:.85rem}
+.djump{color:var(--muted);text-decoration:none;white-space:nowrap}
+.pin-badge{color:var(--missable);font-size:.8rem;white-space:nowrap}
+.strips{display:grid;gap:10px;margin:18px 0}
+.strip{border:1px solid var(--line);border-radius:4px;background:var(--bg2)}
+.strip summary{cursor:pointer;padding:10px 14px;font-variant:small-caps;letter-spacing:.1em;color:var(--missable);list-style:none}
+.strip:last-child summary{color:var(--warning)}
+.count{background:var(--missable);color:#1a1206;border-radius:10px;padding:1px 8px;font-size:.75rem;margin-left:6px}
+.warn-count{background:var(--warning);color:#08131e}
+.strip-body{display:grid;gap:6px;padding:4px 14px 12px}
+.strip-item{display:block;color:var(--ink);text-decoration:none;font-size:.9rem;padding:6px 10px;border:1px dashed var(--line);border-radius:3px}
+.strip-badge{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;padding:1px 7px;border-radius:3px;margin-right:6px}
+.strip-item.at-risk .strip-badge{background:var(--missable);color:#1a1206}
+.strip-item.missed .strip-badge{background:var(--fatal);color:#fff}
+.strip-item.warn .strip-badge{background:var(--fatal);color:#fff;text-transform:capitalize}
+.chapter{border:1px solid var(--line);border-radius:4px;margin:14px 0;background:var(--bg2)}
+.chapter summary{display:flex;align-items:baseline;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;flex-wrap:wrap}
+.chapter summary::-webkit-details-marker{display:none}
+.ch-marker{color:var(--ember)}
+.ch-name{font-variant:small-caps;letter-spacing:.1em;font-size:1.05rem;color:var(--gold)}
+.ch-note{color:var(--muted);font-size:.85rem;font-style:italic;flex:1}
+.ch-progress{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.chapter-body{padding:4px 16px 16px 34px;border-left:1px solid var(--line);margin-left:24px;position:relative}
+.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:4px;margin:14px 0;padding:12px 14px}
+.step::before{content:"";position:absolute;left:-25px;top:22px;width:9px;height:9px;background:var(--bg);border:1px solid var(--ember);transform:rotate(45deg)}
+.step.done{opacity:.62}
+.step.done .step-text{text-decoration:line-through;text-decoration-color:var(--gold)}
+.step.boss{border:1px solid var(--gold);box-shadow:0 0 18px rgba(201,169,98,.12);padding:16px}
+.step.boss .step-icon{font-size:1.5rem;color:var(--gold)}
+.step.locked{opacity:.45}
+.step-main{display:flex;gap:12px;align-items:flex-start}
+.step-check{width:22px;height:22px;accent-color:var(--gold);margin-top:3px;flex:none}
+.step-icon{color:var(--ember);margin-top:2px;flex:none}
+.step-text{margin:0 0 6px}
+.step.locked .lock-line{color:var(--muted);font-size:.85rem;font-style:italic;margin:0 0 6px}
+.warn-line{color:var(--missable);font-size:.85rem;margin:0 0 6px}
+.step-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{font-size:.72rem;letter-spacing:.05em;border:1px solid var(--line);color:var(--muted);padding:2px 8px;border-radius:3px}
+.badge.char{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.badge.unverified{color:var(--warning);border-color:color-mix(in srgb,var(--warning) 40%,transparent);cursor:help}
+.badge.risk{color:var(--missable);border-color:var(--missable)}
+.badge.missed{color:var(--fatal);border-color:var(--fatal)}
+.chip{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border-radius:3px;border:none;cursor:pointer;color:#fff}
+.chip-fatal{background:var(--fatal)}.chip-missable{background:var(--missable);color:#1a1206}.chip-exclusive{background:var(--exclusive)}.chip-warning{background:var(--warning)}
+.counter{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:3px;padding:2px 6px}
+.counter button{background:none;border:none;color:var(--gold);font-size:1rem;width:26px;height:26px;cursor:pointer}
+.counter output{font-size:.9rem;color:var(--ink);min-width:3ch;text-align:center}
+.miss-banner{margin-top:10px;background:color-mix(in srgb,var(--fatal) 15%,transparent);border:1px solid var(--fatal);color:var(--fatal);padding:8px 12px;border-radius:3px;font-size:.9rem}
+.step-panel{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:10px}
+.conf-title{margin:0;font-size:.95rem}
+.conf-desc,.conf-res,.conf-affects,.conf-reason{margin:0;font-size:.88rem;color:var(--muted)}
+.conf-res strong,.conf-reason strong{color:var(--ink)}
+.route-select{border:1px dashed var(--gold);border-radius:4px;padding:12px 14px;margin:14px 0 4px}
+.route-q{margin:0 0 8px;color:var(--gold);font-size:.92rem}
+.route-opt{display:flex;gap:10px;align-items:baseline;padding:8px 4px;cursor:pointer}
+.route-opt input{width:18px;height:18px;accent-color:var(--gold)}
+.route-note{margin:6px 0 0;font-size:.8rem;color:var(--muted);font-style:italic}
+.footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;font-size:.85rem;color:var(--muted)}
+.footer .muted{font-size:.78rem}
+.jump-btn{position:fixed;right:20px;bottom:20px;background:var(--ember);color:#1a0e02;border:none;border-radius:24px;padding:14px 20px;font:inherit;font-variant:small-caps;letter-spacing:.08em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+@media(max-width:640px){.chapter-body{margin-left:10px;padding-left:18px}.nav-links{margin-left:0}}
+</style></head><body>
+<div class="wrap"><nav class="nav" aria-label="Main">
+    <div class="nav-brand">Dark Souls III <span>Side Quest Timeline</span></div>
+    <div class="nav-links"><a href="#timeline" class="active" aria-current="page">Timeline</a><a href="#quests" class="" >Quests</a><a href="#endings" class="" >Endings</a><a href="#conflicts" class="" >Conflicts</a><a href="#settings" class="" >Settings</a></div>
+    <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle light and dark theme">☀</button>
+  </nav>
+<h1 style="font-size:1.5rem;margin:24px 0 0;text-align:center">❆ Timeline ❆</h1>
+<section class="progress-block" aria-label="Overall progress">
+    <div class="progress-row"><span class="progress-label">Road to the First Flame</span><span class="progress-nums">14 / 62 steps · 23%</span></div>
+    <div class="progress-bar" role="progressbar" aria-valuenow="23" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:23%"></div></div>
+  </section><section class="donow" aria-live="polite">
+    <header class="panel-h"><h2>Do now — current objectives</h2><span class="panel-sub">3 available</span></header>
+    <ul class="donow-list"><li class="donow-item pinned">
+      <span class="dicon" title="Use">⚿</span>
+      <span class="dtext"><em>Yoel of Londor</em> — In Firelink, ask Yoel to “Draw Out True Strength” (one level per two deaths). Repeat until you have used it 5 times and hold 5 Dark Sigils.</span>
+      <a class="djump" href="#step-yoel_yuria.02" aria-label="Jump to step"><span class="pin-badge">⚠ At risk</span></a>
+    </li><li class="donow-item ">
+      <span class="dicon" title="Collect">⊞</span>
+      <span class="dtext"><em>Greirat of the Undead Settlement</em> — Cut down the hanging body on the balcony of the first house for Loretta’s Bone.</span>
+      <a class="djump" href="#step-greirat.04" aria-label="Jump to step">→</a>
+    </li><li class="donow-item ">
+      <span class="dicon" title="Talk">❟</span>
+      <span class="dtext"><em>Siegward of Catarina</em> — Talk to Siegward on the elevator inside the tower with the giant archer.</span>
+      <a class="djump" href="#step-siegward.01" aria-label="Jump to step">→</a>
+    </li></ul>
+  </section><section class="strips">
+    <details class="strip" open><summary>Missable now <span class="count">2</span></summary><div class="strip-body"><a class="strip-item at-risk" href="#step-yoel_yuria.02"><span class="strip-badge">At risk</span> Yoel of Londor — do before Abyss Watchers</a><a class="strip-item missed" href="#step-orbeck.03"><span class="strip-badge">Missed</span> Orbeck of Vinheim — do before Abyss Watchers</a></div></details>
+    <details class="strip" open><summary>Warnings <span class="count warn-count">2</span></summary><div class="strip-body"><a class="strip-item warn" href="#step-yoel_yuria.02"><span class="strip-badge">missable</span> Yoel before the Abyss Watchers</a><a class="strip-item warn" href="#step-anri_horace.04"><span class="strip-badge">exclusive</span> Anri Route 1 (marry) vs Route 2 (kill Aldrich together)</a></div></details>
+  </section><details class="chapter" open>
+      <summary>
+        <span class="ch-marker"></span>
+        <span class="ch-name">Cemetery of Ash</span>
+        
+        <span class="ch-note">Prologue.</span>
+        <span class="ch-progress">2 / 2</span>
+        <span class="ch-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="chapter-body"></div>
+    </details><details class="chapter" >
+      <summary>
+        <span class="ch-marker"></span>
+        <span class="ch-name">Firelink Shrine</span>
+        
+        <span class="ch-note">Hub area reached after Iudex Gundyr.</span>
+        <span class="ch-progress">3 / 4</span>
+        <span class="ch-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="chapter-body"></div>
+    </details><details class="chapter" >
+      <summary>
+        <span class="ch-marker"></span>
+        <span class="ch-name">High Wall of Lothric</span>
+        
+        <span class="ch-note">First proper area, after the Cemetery.</span>
+        <span class="ch-progress">4 / 7</span>
+        <span class="ch-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="chapter-body"></div>
+    </details><details class="chapter" open>
+      <summary>
+        <span class="ch-marker"></span>
+        <span class="ch-name">Undead Settlement</span>
+        
+        <span class="ch-note">Beyond the High Wall after Vordt.</span>
+        <span class="ch-progress">2 / 12</span>
+        <span class="ch-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="chapter-body"><article class="step done" id="step-reach.undead_settlement">
+    <div class="step-main">
+      <input type="checkbox" class="step-check" checked  aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Travel">◈</span>
+      <div class="step-body">
+        <p class="step-text">Reach the Undead Settlement.</p>
+        
+        <div class="step-meta"></div>
+      </div>
+    </div>
+    
+  </article><article class="step done" id="step-yoel_yuria.01">
+    <div class="step-main">
+      <input type="checkbox" class="step-check" checked  aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Talk">❟</span>
+      <div class="step-body">
+        <p class="step-text">Find Yoel of Londor among the dead pilgrims on the broken bridge and accept his offer.</p>
+        
+        <div class="step-meta"><span class="badge char">Yoel of Londor</span><button class="chip chip-missable" onclick="togglePanel('yoel_yuria.01')" aria-expanded="false">missable</button></div>
+      </div>
+    </div>
+    <div class="step-panel" id="panel-yoel_yuria.01" hidden><div class="conf-detail">
+      <p class="conf-title"><span class="chip chip-missable">missable</span> Yoel before the Abyss Watchers</p>
+      <p class="conf-desc">All 5 Yoel level-ups must be done before the Abyss Watchers die, otherwise Yoel dies early, Yuria never appears and Ending D is lost.</p>
+      <p class="conf-res"><strong>Resolution:</strong> Finish the 5 level-ups before the Abyss Watchers.</p>
+      <p class="conf-affects">Affects: Yoel and Yuria, Anri of Astora</p>
+    </div></div>
+  </article><article class="step available at-risk" id="step-yoel_yuria.02">
+    <div class="step-main">
+      <input type="checkbox" class="step-check"   aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Use">⚿</span>
+      <div class="step-body">
+        <p class="step-text">In Firelink, ask Yoel to “Draw Out True Strength” (one level per two deaths). Repeat until you have used it 5 times and hold 5 Dark Sigils.</p>
+        <span class="badge risk">⏳ Do before: Abyss Watchers</span><p class="warn-line">⚠ Do not let the Fire Keeper heal your Dark Sigils at any point.</p>
+        <div class="step-meta"><span class="badge char">Yoel of Londor</span><button class="chip chip-missable" onclick="togglePanel('yoel_yuria.02')" aria-expanded="false">missable</button><button class="chip chip-fatal" onclick="togglePanel('yoel_yuria.02')" aria-expanded="false">fatal</button><span class="counter"><button type="button" onclick="bump('yoel_yuria.02',-1)" aria-label="Decrease">−</button><output id="cnt-yoel_yuria.02">2/5</output><button type="button" onclick="bump('yoel_yuria.02',1)" aria-label="Increase">+</button></span></div>
+      </div>
+    </div>
+    <div class="step-panel" id="panel-yoel_yuria.02" hidden><div class="conf-detail">
+      <p class="conf-title"><span class="chip chip-missable">missable</span> Yoel before the Abyss Watchers</p>
+      <p class="conf-desc">All 5 Yoel level-ups must be done before the Abyss Watchers die, otherwise Yoel dies early, Yuria never appears and Ending D is lost.</p>
+      <p class="conf-res"><strong>Resolution:</strong> Finish the 5 level-ups before the Abyss Watchers.</p>
+      <p class="conf-affects">Affects: Yoel and Yuria, Anri of Astora</p>
+    </div><div class="conf-detail">
+      <p class="conf-title"><span class="chip chip-fatal">fatal</span> Never heal Dark Sigils</p>
+      <p class="conf-desc">Letting the Fire Keeper heal your Dark Sigils (e.g. after giving her the Fire Keeper’s Soul) locks you out of Yoel/Yuria and Anri’s marriage route, so Ending D becomes impossible.</p>
+      <p class="conf-res"><strong>Resolution:</strong> Never give the Fire Keeper’s Soul to the Fire Keeper if you want Ending D.</p>
+      <p class="conf-affects">Affects: Yoel and Yuria, Anri of Astora, Fire Keeper</p>
+    </div><p class="conf-reason"><strong>Deadline:</strong> Yoel dies and Yuria never appears if the Abyss Watchers die first.</p></div>
+  </article><article class="step locked" id="step-yoel_yuria.03">
+    <div class="step-main">
+      <input type="checkbox" class="step-check"  disabled aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Reload">↻</span>
+      <div class="step-body">
+        <p class="step-text">Reload the area (quit or warp). Yuria of Londor appears in Firelink next to Yoel’s body.</p>
+        <p class="lock-line">Needs: Draw Out True Strength 5/5</p>
+        <div class="step-meta"><span class="badge char">Yuria of Londor</span></div>
+      </div>
+    </div>
+    
+  </article><article class="step available" id="step-greirat.04">
+    <div class="step-main">
+      <input type="checkbox" class="step-check"   aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Collect">⊞</span>
+      <div class="step-body">
+        <p class="step-text">Cut down the hanging body on the balcony of the first house for Loretta’s Bone.</p>
+        
+        <div class="step-meta"><span class="badge char">Greirat of the Undead Settlement</span></div>
+      </div>
+    </div>
+    
+  </article><article class="step available" id="step-siegward.01">
+    <div class="step-main">
+      <input type="checkbox" class="step-check"   aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Talk">❟</span>
+      <div class="step-body">
+        <p class="step-text">Talk to Siegward on the elevator inside the tower with the giant archer.</p>
+        
+        <div class="step-meta"><span class="badge char">Siegward of Catarina</span></div>
+      </div>
+    </div>
+    
+  </article><article class="step available boss" id="step-boss.curse_rotted_greatwood">
+    <div class="step-main">
+      <input type="checkbox" class="step-check"   aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Boss">☠</span>
+      <div class="step-body">
+        <p class="step-text">Defeat the Curse-Rotted Greatwood (optional).</p>
+        
+        <div class="step-meta"><span class="badge">Optional</span></div>
+      </div>
+    </div>
+    
+  </article></div>
+    </details><details class="chapter" open>
+      <summary>
+        <span class="ch-marker"></span>
+        <span class="ch-name">Catacombs of Carthus</span>
+        
+        <span class="ch-note">Route decision for Anri of Astora.</span>
+        <span class="ch-progress">0 / 6</span>
+        <span class="ch-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="chapter-body"><article class="step" id="step-anri_horace.04">
+    <div class="step-main">
+      <input type="checkbox" class="step-check"   aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Choose">♈</span>
+      <div class="step-body">
+        <p class="step-text">Choose Anri’s path: marry Anri (enables Ending D) or kill Aldrich together with Anri.</p>
+        
+        <div class="step-meta"><span class="badge char">Anri of Astora</span><button class="chip chip-exclusive" onclick="togglePanel('anri_horace.04')" aria-expanded="false">exclusive</button></div>
+      </div>
+    </div>
+    <div class="step-panel" id="panel-anri_horace.04" hidden><div class="conf-detail">
+      <p class="conf-title"><span class="chip chip-exclusive">exclusive</span> Anri Route 1 (marry) vs Route 2 (kill Aldrich together)</p>
+      <p class="conf-desc">The two Anri routes are mutually exclusive. Route 1 enables Ending D (Usurpation of Fire); Route 2 does not.</p>
+      <p class="conf-res"><strong>Resolution:</strong> Pick one before the Catacombs of Carthus; switching later may invalidate completed steps.</p>
+      <p class="conf-affects">Affects: Anri of Astora, Horace, Endings</p>
+    </div></div>
+  </article><div class="route-select" role="radiogroup" aria-label="Anri route choice">
+    <p class="route-q">Route not chosen yet — choose one to reveal its steps:</p>
+    <label class="route-opt"><input type="radio" name="anri" value="1"> <span><strong>Route 1:</strong> marry Anri (enables Ending D)</span></label>
+    <label class="route-opt"><input type="radio" name="anri" value="2"> <span><strong>Route 2:</strong> kill Aldrich together with Anri</span></label>
+    <p class="route-note">Switching later asks for confirmation if steps from the old route are already done.</p>
+  </div></div>
+    </details><section class="states">
+    <header class="panel-h"><h2>States preview</h2><span class="panel-sub">how other card states look</span></header>
+    <article class="step missed" id="step-orbeck.03">
+    <div class="step-main">
+      <input type="checkbox" class="step-check"   aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Give">✋</span>
+      <div class="step-body">
+        <p class="step-text">Give Orbeck at least one scroll in Firelink.</p>
+        <span class="badge missed">✕ Missed — was needed before Abyss Watchers</span>
+        <div class="step-meta"><span class="badge char">Orbeck of Vinheim</span><button class="chip chip-missable" onclick="togglePanel('orbeck.03')" aria-expanded="false">missable</button></div>
+      </div>
+    </div>
+    <div class="miss-banner" role="alert">You likely missed this: Orbeck vanishes for the whole playthrough otherwise.</div><div class="step-panel" id="panel-orbeck.03" hidden><div class="conf-detail">
+      <p class="conf-title"><span class="chip chip-missable">missable</span> Give Orbeck a scroll before the Abyss Watchers</p>
+      <p class="conf-desc">If no scroll is given to Orbeck before the Abyss Watchers die, he vanishes and his questline and sorceries are lost.</p>
+      <p class="conf-res"><strong>Resolution:</strong> Hand in at least one scroll before defeating the Abyss Watchers.</p>
+      <p class="conf-affects">Affects: Orbeck of Vinheim</p>
+    </div><p class="conf-reason"><strong>Deadline:</strong> Orbeck vanishes for the whole playthrough otherwise.</p></div>
+  </article>
+    <article class="step" id="step-heysel.04">
+    <div class="step-main">
+      <input type="checkbox" class="step-check"   aria-label="Mark step complete" onchange="this.closest('.step').classList.toggle('done', this.checked)">
+      <span class="step-icon" title="Summon">☷</span>
+      <div class="step-body">
+        <p class="step-text">Use Heysel’s summon sign near the slug tower by the ladder to the Old Wolf.</p>
+        
+        <div class="step-meta"><span class="badge">Optional</span><span class="badge char">Yellowfinger Heysel</span><span class="badge unverified" title="This detail was not fully verified against multiple sources.">⚠ Unverified detail</span></div>
+      </div>
+    </div>
+    
+  </article>
+  </section><footer class="footer">
+    <p><strong>Dark Souls III — Side Quest Timeline</strong> · data v1.0.0 · <a href="#conflicts">Conflicts reference</a></p>
+    <p class="muted">Sources: Fextralife Dark Souls 3 wiki (Side quests) · TheGamer Anri of Astora walkthrough · quacksouls ds3 walkthrough · assorted community walkthroughs. Some details are unverified and marked as such.</p>
+  </footer></div>
+<button class="jump-btn" onclick="document.querySelector('.chapter[open]').scrollIntoView({behavior:'smooth'})">⏵ Jump to current</button>
+<script>
+function toggleTheme(){const d=document.documentElement;const t=d.getAttribute('data-theme')==='light'?'dark':'light';d.setAttribute('data-theme',t);}
+function togglePanel(id){const p=document.getElementById('panel-'+id);if(p){p.hidden=!p.hidden;}}
+function bump(id,d){const o=document.getElementById('cnt-'+id);if(!o)return;const[m,x]=o.textContent.split('/').map(Number);const n=Math.max(0,Math.min(x,m+d));o.textContent=n+'/'+x;const step=document.getElementById('step-'+id);if(step)step.classList.toggle('done',n>=x);}
+</script></body></html>

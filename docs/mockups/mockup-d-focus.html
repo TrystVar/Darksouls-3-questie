@@ -1,0 +1,328 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cinzel+Decorative:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<title>Mockup D — Focus · DS3 Quest Timeline</title>
+<style>
+:root{
+  /* boreal night (default): Irithyll of the Boreal Valley */
+  --bg:#0d1a2e; --paper:#e7edf3; --paper2:#f3f7fa;
+  --edge:#8ba4b8; --edge2:#4a6478;
+  --ink:#1a2836; --muted:#3e5568; --faint:#63788c;
+  --pg-ink:#dce8f2; --pg-muted:#a4bccd; --pg-faint:#7c94a8;
+  --pg-gold:#9fc9e4; --pg-ember:#5fa8d0;
+  --gold:#2e5a7a; --ember:#3e789c; --amber:#8a6414;
+  --red:#8a3a3a; --missable:#a87e2e; --exclusive:#6a4e8a; --warning:#3e6a96; --ok:#4e7050;
+  --shadow:rgba(4,10,18,.65);
+  --hairline:rgba(126,148,168,.22);
+}
+[data-theme="light"]{
+  /* boreal day: pale ice */
+  --bg:#c9d8e4; --paper:#eef4f8; --paper2:#f9fcfe;
+  --edge:#8ba4b8; --edge2:#4a6478;
+  --ink:#1a2836; --muted:#3e5568; --faint:#63788c;
+  --pg-ink:#1a2836; --pg-muted:#3e5568; --pg-faint:#5a7488;
+  --pg-gold:#2e5a7a; --pg-ember:#3e789c;
+  --gold:#2e5a7a; --amber:#8a6414;
+  --shadow:rgba(30,50,70,.3);
+  --hairline:rgba(74,100,120,.3);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--pg-ink);font:500 21px/1.7 'Cormorant Garamond',Georgia,serif;min-height:100vh;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.68 0 0 0 0 0.82 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,#1e3552 0%,#162943 30%,#0d1a2e 62%,#070e1a 100%),
+    radial-gradient(1400px 900px at 50% 115%,rgba(0,0,0,.5),transparent 70%)}
+[data-theme="light"] body{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.68 0 0 0 0 0.82 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,#f0f6fa 0%,#dde8f0 45%,#c6d5e1 100%),
+    radial-gradient(1500px 900px at 50% 115%,rgba(80,110,140,.25),transparent 70%)}
+button{font:inherit;color:inherit}
+
+/* ---------- layout: sidebar | center | rail ---------- */
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr) 330px;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:26px 20px;border-right:1px solid var(--hairline);display:flex;flex-direction:column;gap:22px}
+.center{padding:26px 34px 90px;display:flex;flex-direction:column;align-items:center}
+.rail{position:sticky;top:0;height:100vh;padding:26px 20px;border-left:1px solid var(--hairline);overflow-y:auto}
+
+/* ---------- left sidebar ---------- */
+.brand{font-family:'Cinzel',Georgia,serif;letter-spacing:.3em;color:var(--pg-gold);font-size:.95rem;text-transform:uppercase;line-height:1.5}
+.brand small{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;letter-spacing:.05em;text-transform:none;color:var(--pg-faint);font-size:.95rem;font-weight:400}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{color:var(--pg-faint);font-size:.92rem;text-decoration:none;padding:11px 10px;letter-spacing:.16em;text-transform:uppercase;font-family:'Cinzel',Georgia,serif;border-left:2px solid transparent;transition:color .2s,border-color .2s}
+.side nav a:hover{color:var(--pg-ink)}
+.side nav a.active{color:var(--pg-gold);border-left-color:var(--pg-gold)}
+.side .spacer{flex:1}
+.side-progress .row{display:flex;justify-content:space-between;font-size:.72rem;color:var(--pg-faint);letter-spacing:.24em;margin-bottom:6px;text-transform:uppercase;font-family:'Cinzel',Georgia,serif}
+.side-progress .bar{height:3px;background:rgba(0,0,0,.45);overflow:hidden}
+[data-theme="light"] .side-progress .bar{background:rgba(70,100,130,.25)}
+.side-progress .fill{height:100%;background:linear-gradient(90deg,var(--pg-gold),var(--pg-ember));transition:width .6s}
+.theme-toggle{background:none;border:1px solid var(--hairline);color:var(--pg-muted);width:40px;height:40px;cursor:pointer;align-self:flex-start}
+
+/* ---------- center column ---------- */
+.dots{display:flex;justify-content:center;gap:14px;margin:8px 0 4px}
+.dots button{width:10px;height:10px;border:1px solid var(--pg-faint);background:transparent;cursor:pointer;padding:0;transform:rotate(45deg);transition:background .3s}
+.dots button.cur{background:var(--pg-ember);border-color:var(--pg-ember)}
+.dots button.reached{background:var(--pg-gold)}
+.dots button.locked{opacity:.35;cursor:default}
+.chapter-head{text-align:center;margin:18px 0 8px;max-width:640px}
+.chapter-head .kicker{font-family:'Cinzel',Georgia,serif;font-size:.8rem;letter-spacing:.42em;text-transform:uppercase;color:var(--pg-faint)}
+.chapter-head h1{margin:10px 0 6px;font-weight:600;font-family:'Cinzel Decorative','Cinzel',Georgia,serif;letter-spacing:.1em;font-size:2.2rem;color:var(--pg-ink);text-transform:uppercase}
+.chapter-head .rule{width:200px;height:1px;margin:12px auto;background:linear-gradient(90deg,transparent,var(--pg-faint),transparent);position:relative}
+.chapter-head .rule::after{content:"\25C6";position:absolute;left:50%;top:-7px;transform:translateX(-50%);color:var(--pg-gold);font-size:.55rem;background:transparent;padding:0 8px}
+.chapter-head .note{color:var(--pg-muted);font-size:1.2rem;font-style:italic;margin:0}
+.chapter-head .cprog{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:14px;font-size:.95rem;color:var(--pg-muted);letter-spacing:.15em}
+.chapter-head .cbar{width:130px;height:3px;background:rgba(0,0,0,.5);overflow:hidden}
+[data-theme="light"] .chapter-head .cbar{background:rgba(70,100,130,.25)}
+.chapter-head .cfill{height:100%;background:var(--pg-gold);transition:width .5s}
+#stage{width:100%;max-width:620px}
+.hero{background:linear-gradient(170deg,var(--paper2),var(--paper) 60%,color-mix(in srgb,var(--paper) 88%,#4a6478));border:1px solid var(--edge);padding:32px 28px 28px;margin:26px 0 8px;text-align:center;position:relative;
+  box-shadow:0 3px 10px var(--shadow),0 12px 32px var(--shadow),inset 0 0 60px rgba(74,100,120,.10)}
+.hero::before{content:"";position:absolute;inset:6px;pointer-events:none;background:
+  linear-gradient(var(--edge2),var(--edge2)) left top/24px 2px,
+  linear-gradient(var(--edge2),var(--edge2)) left top/2px 24px,
+  linear-gradient(var(--edge2),var(--edge2)) right top/24px 2px,
+  linear-gradient(var(--edge2),var(--edge2)) right top/2px 24px,
+  linear-gradient(var(--edge2),var(--edge2)) left bottom/24px 2px,
+  linear-gradient(var(--edge2),var(--edge2)) left bottom/2px 24px,
+  linear-gradient(var(--edge2),var(--edge2)) right bottom/24px 2px,
+  linear-gradient(var(--edge2),var(--edge2)) right bottom/2px 24px;
+  background-repeat:no-repeat}
+.hero::after{content:"";position:absolute;inset:13px;border:1px solid color-mix(in srgb,var(--edge2) 40%,transparent);pointer-events:none}
+.hero.boss{background:linear-gradient(170deg,color-mix(in srgb,var(--paper2) 92%,#4a6478),var(--paper));border-color:var(--edge2)}
+.hero.boss::before{opacity:1}
+.hero .hicon{font-size:2.2rem;color:var(--ember);display:block;margin-bottom:12px}
+.hero.boss .hicon{color:var(--gold)}
+.hero .htag{font-family:'Cinzel',Georgia,serif;font-size:.8rem;letter-spacing:.34em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:10px}
+.hero .htag b{color:var(--gold);font-weight:600;letter-spacing:.2em}
+.hero .hquest{font-family:'Cinzel',Georgia,serif;font-size:.86rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.hero .htext{font-size:1.6rem;line-height:1.6;margin:0 auto 6px;max-width:28em;color:var(--ink)}
+.hero .hwarn{color:var(--amber);font-size:1.15rem;margin:0 0 16px}
+.hero .hreward{color:var(--gold);font-size:1.15rem;font-style:italic;margin:16px 0 0}
+.checkbtn{width:92px;height:92px;border-radius:50%;border:2px solid var(--ember);outline:1px solid var(--edge2);outline-offset:4px;background:rgba(255,255,255,.45);color:var(--ember);font-size:2rem;cursor:pointer;transition:all .25s;font-family:Georgia,serif}
+.checkbtn:hover{background:rgba(80,130,165,.14);color:var(--ink);border-color:var(--ink)}
+.checkbtn:active{transform:scale(.93)}
+.checkbtn.bossbtn{width:110px;height:110px;border-color:var(--gold);color:var(--gold)}
+.counter{display:inline-flex;align-items:center;gap:18px;margin-bottom:10px}
+.counter button{width:54px;height:54px;border-radius:50%;border:1px solid var(--edge2);background:rgba(255,255,255,.5);color:var(--gold);font-size:1.4rem;cursor:pointer;outline:1px solid var(--edge);outline-offset:3px}
+.counter button:hover{border-color:var(--ink);color:var(--ink)}
+.counter output{font-size:2.05rem;min-width:3ch;color:var(--ink);font-family:'Cinzel',Georgia,serif}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.chip{font-family:'Cinzel',Georgia,serif;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;border:none;padding:6px 13px;cursor:pointer;color:#f4ecd8}
+.chip-fatal{background:var(--red)}.chip-missable{background:var(--missable)}.chip-exclusive{background:var(--exclusive)}.chip-warning{background:var(--warning)}
+.confpanel{margin-top:18px;border-top:1px solid var(--edge);padding-top:16px;text-align:left;display:grid;gap:9px;animation:fadein .4s ease}
+.confpanel p{margin:0;font-size:1.15rem;color:var(--muted)}
+.confpanel .t{color:var(--ink);font-size:1.25rem}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes freshGlow{0%,100%{box-shadow:0 3px 10px var(--shadow),0 0 0 0 rgba(110,170,215,0)}45%{box-shadow:0 3px 10px var(--shadow),0 0 26px 4px rgba(110,170,215,.5)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fresh{animation:freshGlow 1.5s ease-in-out 3}
+.clear-state{text-align:center;padding:40px 10px;animation:rise .6s ease}
+.clear-state .big{font-size:2.8rem;color:var(--pg-gold);display:block;margin-bottom:10px}
+.clear-state h2{font-weight:600;font-family:'Cinzel',Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:var(--pg-ink);font-size:1.7rem;margin:0 0 8px}
+.clear-state p{color:var(--pg-muted);font-size:1.2rem;font-style:italic;margin:0 0 26px}
+.travel{background:transparent;border:2px solid var(--pg-muted);outline:1px solid var(--hairline);outline-offset:4px;color:var(--pg-ink);padding:16px 40px;font-family:'Cinzel',Georgia,serif;letter-spacing:.24em;text-transform:uppercase;font-size:1.02rem;cursor:pointer;transition:all .3s}
+.travel:hover{background:rgba(110,170,215,.12);box-shadow:0 0 18px rgba(110,170,215,.3)}
+.locked-next{margin-top:44px;text-align:center;color:var(--pg-faint);font-size:1.15rem;font-style:italic}
+.locked-next .lk{display:inline-block;border:1px dashed var(--hairline);padding:12px 26px;margin-top:10px;letter-spacing:.08em}
+.locked-next b{color:var(--pg-muted);font-weight:600;font-family:'Cinzel',Georgia,serif;font-style:normal;letter-spacing:.15em;font-size:.95rem;text-transform:uppercase}
+.footer{margin-top:50px;padding-top:16px;border-top:1px solid var(--hairline);font-size:.95rem;color:var(--pg-faint);text-align:center;letter-spacing:.06em;width:100%;max-width:620px}
+.footer a{color:var(--pg-muted)}
+.reset{background:none;border:none;color:var(--pg-faint);text-decoration:underline;cursor:pointer;font-size:.9rem;margin-top:6px}
+.reset:hover{color:var(--pg-muted)}
+
+/* ---------- right rail: Also Open list ---------- */
+.rail .h{font-family:'Cinzel',Georgia,serif;font-size:.9rem;letter-spacing:.34em;text-transform:uppercase;color:var(--pg-muted);text-align:center;margin-bottom:4px}
+.rail .h .sub{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;letter-spacing:.05em;text-transform:none;color:var(--pg-faint);font-size:1.05rem;margin:4px 0 16px}
+.rail .h .new{color:var(--pg-gold)}
+.rail .pills{display:grid;gap:14px;justify-items:stretch;animation:rise .5s ease}
+.pill{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--edge);background:linear-gradient(170deg,var(--paper2),var(--paper));padding:14px 16px;cursor:pointer;transition:border-color .3s,box-shadow .3s;text-align:center;width:100%;
+  box-shadow:0 2px 6px var(--shadow),inset 0 0 30px rgba(74,100,120,.08)}
+.pill:hover{border-color:var(--edge2);box-shadow:0 3px 10px var(--shadow),0 0 16px rgba(110,170,215,.35),inset 0 0 30px rgba(74,100,120,.08)}
+.pill::before{content:"";position:absolute;inset:4px;pointer-events:none;background:
+  linear-gradient(var(--edge2),var(--edge2)) left top/14px 2px,
+  linear-gradient(var(--edge2),var(--edge2)) left top/2px 14px,
+  linear-gradient(var(--edge2),var(--edge2)) right top/14px 2px,
+  linear-gradient(var(--edge2),var(--edge2)) right top/2px 14px,
+  linear-gradient(var(--edge2),var(--edge2)) left bottom/14px 2px,
+  linear-gradient(var(--edge2),var(--edge2)) left bottom/2px 14px,
+  linear-gradient(var(--edge2),var(--edge2)) right bottom/14px 2px,
+  linear-gradient(var(--edge2),var(--edge2)) right bottom/2px 14px;
+  background-repeat:no-repeat;opacity:.8}
+.pill .ptitle{font-family:'Cinzel',Georgia,serif;font-size:.76rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.pill .prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.pill .pi{color:var(--ember);font-size:1rem}
+.pill .pshort{color:var(--muted);font-size:1.2rem}
+.pill .ntag{font-family:'Cinzel',Georgia,serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.rail .empty{text-align:center;color:var(--pg-faint);font-style:italic;padding:20px 6px}
+
+/* ---------- responsive: collapse to single column ---------- */
+@media(max-width:1150px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--hairline);padding:14px 18px;gap:14px}
+  .side nav{flex-direction:row;flex-wrap:wrap}
+  .side nav a{padding:8px 10px;border-left:none;border-bottom:2px solid transparent}
+  .side nav a.active{border-bottom-color:var(--pg-gold)}
+  .side .spacer,.side-progress{display:none}
+  .theme-toggle{align-self:center}
+  .rail{position:static;height:auto;border-left:none;padding:20px 18px}
+  .center{padding:18px 16px 70px}
+}
+@media(max-width:480px){.checkbtn{width:78px;height:78px}.hero{padding:26px 16px 22px}.chapter-head h1{font-size:1.5rem}}
+</style></head><body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">DS3 Timeline<small>Side Quests · v1.0.0</small></div>
+    <nav aria-label="Main">
+      <a href="#timeline" class="active" aria-current="page">Timeline</a>
+      <a href="#quests">Quests</a>
+      <a href="#endings">Endings</a>
+      <a href="#conflicts">Conflicts</a>
+      <a href="#settings">Settings</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="side-progress">
+      <div class="row"><span>Journey</span><span id="gamePct"></span></div>
+      <div class="bar"><div class="fill" id="gameFill"></div></div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle pale-ice day mode">☽</button>
+  </aside>
+  <main class="center">
+    <div class="dots" id="dots" aria-label="Areas"></div>
+    <div class="chapter-head">
+      <span class="kicker" id="chKicker"></span>
+      <h1 id="chName"></h1>
+      <div class="rule"></div>
+      <p class="note" id="chNote"></p>
+      <div class="cprog"><span id="chProg"></span><span class="cbar"><span class="cfill" id="chFill" style="display:block"></span></span></div>
+    </div>
+    <div id="stage"></div>
+    <div class="locked-next" id="lockedNext" hidden></div>
+    <footer class="footer">Dark Souls III — Side Quest Timeline · data v1.0.0 · <a href="#conflicts">Conflicts</a><br><button class="reset" onclick="resetProgress()">reset mockup progress</button></footer>
+  </main>
+  <aside class="rail">
+    <div class="h">Also Open<span class="sub" id="alsoSub"></span></div>
+    <div class="pills" id="alsoList"></div>
+  </aside>
+</div>
+<script>
+const CHAPTERS = [{"id":"cemetery_of_ash","name":"Cemetery of Ash","note":"Start of the game."},{"id":"firelink_shrine","name":"Firelink Shrine","note":"Hub area reached after Iudex Gundyr."},{"id":"high_wall_of_lothric","name":"High Wall of Lothric","note":"Enter from Firelink Shrine."},{"id":"undead_settlement","name":"Undead Settlement","note":"Beyond the High Wall after Vordt."},{"id":"road_of_sacrifices","name":"Road of Sacrifices","note":"Reached from the Undead Settlement."}];
+const STEPS = [{"id":"reach.cemetery_of_ash","ch":"cemetery_of_ash","order":1,"type":"reach","char":null,"questTitle":"Main path and bosses","reward":null,"text":"Begin in the Cemetery of Ash.","req":[],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"boss.iudex_gundyr","ch":"cemetery_of_ash","order":2,"type":"boss","char":null,"questTitle":"Main path and bosses","reward":null,"text":"Defeat Iudex Gundyr.","req":["reach.cemetery_of_ash"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"reach.firelink_shrine","ch":"firelink_shrine","order":3,"type":"reach","char":null,"questTitle":"Main path and bosses","reward":null,"text":"Reach Firelink Shrine.","req":["boss.iudex_gundyr"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"hawkwood.01","ch":"firelink_shrine","order":4,"type":"talk","char":"Hawkwood the Deserter","questTitle":"Hawkwood's Dragon Stones","reward":null,"text":"Talk to Hawkwood in Firelink Shrine.","req":["reach.firelink_shrine"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"hawkwood.02","ch":"firelink_shrine","order":5,"type":"talk","char":"Hawkwood the Deserter","questTitle":"Hawkwood's Dragon Stones","reward":null,"text":"Talk to Hawkwood again after each boss until his dialogue stops changing.","req":["hawkwood.01"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"reach.high_wall","ch":"high_wall_of_lothric","order":6,"type":"reach","char":null,"questTitle":"Main path and bosses","reward":null,"text":"Enter the High Wall of Lothric.","req":["reach.firelink_shrine"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"greirat.01","ch":"high_wall_of_lothric","order":7,"type":"collect","char":"Greirat of the Undead Settlement","questTitle":"Greirat's Scavenging","reward":null,"text":"Find the Cell Key in the High Wall of Lothric.","req":["reach.high_wall"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"greirat.02","ch":"high_wall_of_lothric","order":8,"type":"use","char":"Greirat of the Undead Settlement","questTitle":"Greirat's Scavenging","reward":null,"text":"Free Greirat from his cell below the Tower on the Wall bonfire.","req":["greirat.01"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"greirat.03","ch":"high_wall_of_lothric","order":9,"type":"talk","char":"Greirat of the Undead Settlement","questTitle":"Greirat's Scavenging","reward":null,"text":"Talk to Greirat and agree to look for Loretta. He gives you a Blue Tearstone Ring and moves to Firelink.","req":["greirat.02"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"reach.tower_on_the_wall","ch":"high_wall_of_lothric","order":10,"type":"reach","char":null,"questTitle":"Main path and bosses","reward":null,"text":"Light the Tower on the Wall bonfire.","req":["reach.high_wall"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"leonhard.01","ch":"high_wall_of_lothric","order":11,"type":"talk","char":"Ringfinger Leonhard","questTitle":"Ringfinger Leonhard","reward":null,"text":"Return to Firelink and talk to Leonhard (next to Lothric's throne). He gives you Cracked Red Eye Orbs.","req":["reach.tower_on_the_wall"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"boss.vordt","ch":"high_wall_of_lothric","order":12,"type":"boss","char":null,"questTitle":"Main path and bosses","reward":null,"text":"Defeat Vordt of the Boreal Valley.","req":["reach.tower_on_the_wall"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"reach.undead_settlement","ch":"undead_settlement","order":13,"type":"reach","char":null,"questTitle":"Main path and bosses","reward":null,"text":"Reach the Undead Settlement.","req":["boss.vordt"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"yoel_yuria.01","ch":"undead_settlement","order":14,"type":"talk","char":"Yoel of Londor","questTitle":"Yoel and Yuria of Londor","reward":null,"text":"Find Yoel of Londor among the dead pilgrims on the broken bridge and accept his offer.","req":["reach.undead_settlement"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[{"sev":"missable","title":"Yoel before the Abyss Watchers","desc":"All 5 Yoel level-ups must be done before the Abyss Watchers die, otherwise Yoel dies early, Yuria never appears and Ending D is lost.","res":"Finish the 5 level-ups before boss.abyss_watchers."}]},{"id":"yoel_yuria.02","ch":"undead_settlement","order":15,"type":"use","char":"Yoel of Londor","questTitle":"Yoel and Yuria of Londor","reward":null,"text":"In Firelink, ask Yoel to \"Draw Out True Strength\" (one level per two deaths). Repeat until you have used it 5 times and hold 5 Dark Sigils.","req":["yoel_yuria.01"],"count":5,"warn":"Do not let the Fire Keeper heal your Dark Sigils at any point.","deadline":"Abyss Watchers","reason":"Yoel dies and Yuria never appears if the Abyss Watchers die first.","conf":[{"sev":"missable","title":"Yoel before the Abyss Watchers","desc":"All 5 Yoel level-ups must be done before the Abyss Watchers die, otherwise Yoel dies early, Yuria never appears and Ending D is lost.","res":"Finish the 5 level-ups before boss.abyss_watchers."},{"sev":"fatal","title":"Never heal Dark Sigils","desc":"Letting the Fire Keeper heal your Dark Sigils (e.g. after giving her the Fire Keeper's Soul) locks you out of Yoel/Yuria and Anri's marriage route, so Ending D becomes impossible.","res":"Never give the Fire Keeper's Soul to the Fire Keeper if you want Ending D."}]},{"id":"yoel_yuria.03","ch":"undead_settlement","order":16,"type":"reload","char":"Yuria of Londor","questTitle":"Yoel and Yuria of Londor","reward":null,"text":"Reload the area (quit or warp). Yuria of Londor appears in Firelink next to Yoel's body.","req":["yoel_yuria.02"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"yoel_yuria.04","ch":"undead_settlement","order":17,"type":"buy","char":"Yuria of Londor","questTitle":"Yoel and Yuria of Londor","reward":null,"text":"Buy the Tome of Londor from Yuria. Keep it for Karla.","req":["yoel_yuria.03"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[{"sev":"fatal","title":"Do not give Londor / Deep tomes to Irina","desc":"Giving Irina the Londor or Deep Braille Divine Tomes ruins her questline. Give those two tomes to Karla instead.","res":"Only the Carim and Lothric tomes go to Irina."}]},{"id":"greirat.04","ch":"undead_settlement","order":18,"type":"collect","char":"Greirat of the Undead Settlement","questTitle":"Greirat's Scavenging","reward":null,"text":"Cut down the hanging body on the balcony of the first house for Loretta's Bone.","req":["reach.undead_settlement","greirat.03"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"greirat.05","ch":"undead_settlement","order":19,"type":"give","char":"Greirat of the Undead Settlement","questTitle":"Greirat's Scavenging","reward":null,"text":"Give Loretta's Bone to Greirat in Firelink.","req":["greirat.04"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"greirat.06","ch":"undead_settlement","order":20,"type":"reload","char":"Greirat of the Undead Settlement","questTitle":"Greirat's Scavenging","reward":null,"text":"Reload the area and talk to Greirat again (Curl Up gesture).","req":["greirat.05"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"greirat.07","ch":"undead_settlement","order":21,"type":"use","char":"Greirat of the Undead Settlement","questTitle":"Greirat's Scavenging","reward":null,"text":"Send Greirat scavenging. He returns with new stock after you defeat a boss.","req":["greirat.06"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"siegward.01","ch":"undead_settlement","order":22,"type":"talk","char":"Siegward of Catarina","questTitle":"Siegward of Catarina","reward":null,"text":"Talk to Siegward on the elevator inside the tower with the giant archer.","req":["reach.undead_settlement"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"siegward.02","ch":"undead_settlement","order":23,"type":"talk","char":"Siegward of Catarina","questTitle":"Siegward of Catarina","reward":null,"text":"Drop off the elevator at the right moment and talk to him on the ledge.","req":["siegward.01"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"siegward.03","ch":"undead_settlement","order":24,"type":"kill","char":"Siegward of Catarina","questTitle":"Siegward of Catarina","reward":null,"text":"Help Siegward kill the fire demon.","req":["siegward.02"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"leonhard.02","ch":"undead_settlement","order":25,"type":"collect","char":"Ringfinger Leonhard","questTitle":"Ringfinger Leonhard","reward":null,"text":"Find a Pale Tongue in the area where you helped Siegward.","req":["leonhard.01","siegward.03"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"leonhard.03","ch":"undead_settlement","order":26,"type":"talk","char":"Ringfinger Leonhard","questTitle":"Ringfinger Leonhard","reward":null,"text":"Talk to Leonhard again. He gives you the Lift Chamber Key.","req":["leonhard.02"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"leonhard.04","ch":"undead_settlement","order":27,"type":"use","char":"Ringfinger Leonhard","questTitle":"Ringfinger Leonhard","reward":null,"text":"Open the locked door below the Tower on the Wall bonfire (High Wall) with the Lift Chamber Key.","req":["leonhard.03"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"leonhard.05","ch":"undead_settlement","order":28,"type":"kill","char":"Ringfinger Leonhard","questTitle":"Ringfinger Leonhard","reward":null,"text":"Kill the Darkwraith inside for the Red Eye Orb.","req":["leonhard.04"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"leonhard.06","ch":"undead_settlement","order":29,"type":"talk","char":"Ringfinger Leonhard","questTitle":"Ringfinger Leonhard","reward":"Leonhard unlocks his Rosaria's Fingers step (do that last, see Sirris conflict).","text":"Talk to Leonhard in Firelink again.","req":["leonhard.05"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"cornyx.01","ch":"undead_settlement","order":30,"type":"use","char":"Cornyx of the Great Swamp","questTitle":"Cornyx of the Great Swamp","reward":null,"text":"Free Cornyx from the cage near the Cliff Underside bonfire. He moves to Firelink.","req":["reach.undead_settlement"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"irina_eygon.01","ch":"undead_settlement","order":31,"type":"collect","char":"Irina of Carim","questTitle":"Irina of Carim and Eygon","reward":null,"text":"Find the Mortician's Ashes near the area with falling arrows, before the Curse-Rotted Greatwood.","req":["reach.undead_settlement"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"irina_eygon.02","ch":"undead_settlement","order":32,"type":"give","char":"Irina of Carim","questTitle":"Irina of Carim and Eygon","reward":null,"text":"Give the Mortician's Ashes to the Shrine Handmaid in Firelink and buy the key for 1,500 souls.","req":["irina_eygon.01"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"irina_eygon.03","ch":"undead_settlement","order":33,"type":"use","char":"Irina of Carim","questTitle":"Irina of Carim and Eygon","reward":null,"text":"Use the key on the door next to the Cliff Underside shortcut and free Irina of Carim.","req":["irina_eygon.02"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"reach.road_of_sacrifices","ch":"road_of_sacrifices","order":35,"type":"reach","char":null,"questTitle":"Main path and bosses","reward":null,"text":"Reach the Road of Sacrifices.","req":["reach.undead_settlement"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"anri_horace.01","ch":"road_of_sacrifices","order":36,"type":"talk","char":"Anri of Astora","questTitle":"Anri of Astora and Horace","reward":null,"text":"Light the Halfway Fortress bonfire and exhaust the dialogue of Anri of Astora and Horace the Hushed.","req":["reach.road_of_sacrifices"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"sirris.01","ch":"road_of_sacrifices","order":37,"type":"talk","char":"Sirris of the Sunless Realms","questTitle":"Sirris of the Sunless Realms","reward":null,"text":"Return to Firelink. Sirris of the Sunless Realms now appears; talk to her.","req":["anri_horace.01"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"orbeck.01","ch":"road_of_sacrifices","order":38,"type":"talk","char":"Orbeck of Vinheim","questTitle":"Orbeck of Vinheim","reward":null,"text":"Find Orbeck of Vinheim and talk to him (needs 10 Intelligence). He relocates to Firelink.","req":["reach.road_of_sacrifices"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"irina_eygon.04","ch":"road_of_sacrifices","order":39,"type":"collect","char":"Irina of Carim","questTitle":"Irina of Carim and Eygon","reward":null,"text":"Pick up the Braille Divine Tome of Carim in the small tomb under the bridge on the way to the second bonfire.","req":["reach.road_of_sacrifices"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]},{"id":"boss.crystal_sage","ch":"road_of_sacrifices","order":40,"type":"boss","char":null,"questTitle":"Main path and bosses","reward":null,"text":"Defeat the Crystal Sage.","req":["reach.road_of_sacrifices"],"count":null,"warn":null,"deadline":null,"reason":null,"conf":[]}];
+const ICONS = {"reach":"◈","talk":"❟","collect":"⊞","give":"✋","buy":"¤","use":"⚿","kill":"⚔","boss":"☠","summon":"☷","reload":"↻","choice":"♈","checkpoint":"⚑","reward":"☘","info":"ℹ","ending":"★"};
+const TYPE_LABEL = {"reach":"Travel","talk":"Talk","collect":"Collect","give":"Give","buy":"Buy","use":"Use","kill":"Kill","boss":"Boss","summon":"Summon","reload":"Reload","choice":"Choose","checkpoint":"Checkpoint","reward":"Reward","info":"Info","ending":"Ending"};
+const KEY = 'ds3-mockup-d-progress';
+let done = new Set(), counters = {}, cur = 0, heroId = null, known = new Set();
+try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); done = new Set(s.done || []); counters = s.counters || {}; known = new Set(s.known || []); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ done: [...done], counters, known: [...known] })); } catch (e) {} }
+function stepById(id) { return STEPS.find(s => s.id === id); }
+function isDone(s) { return s.count ? (counters[s.id] || 0) >= s.count : done.has(s.id); }
+function avail(s) { return !isDone(s) && s.req.every(r => { const q = stepById(r); return !q || isDone(q); }); }
+function chapterUnlocked(i) { return i === 0 || CHAPTERS.slice(0, i).every((c, j) => STEPS.filter(s => s.ch === c.id).every(isDone)); }
+function chapterSteps(i) { return STEPS.filter(s => s.ch === CHAPTERS[i].id); }
+function toggleTheme(){const d=document.documentElement;if(d.getAttribute('data-theme')==='light')d.removeAttribute('data-theme');else d.setAttribute('data-theme','light')}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function shortText(t){return t.length > 64 ? t.slice(0,61).replace(/\s+\S*$/,'') + '\u2026' : t}
+function render() {
+  while (cur < CHAPTERS.length - 1 && chapterUnlocked(cur + 1) && chapterSteps(cur).every(isDone)) cur++;
+  const ch = CHAPTERS[cur], cs = chapterSteps(cur);
+  const total = cs.length, dcount = cs.filter(isDone).length;
+  document.getElementById('chName').textContent = ch.name;
+  document.getElementById('chNote').textContent = ch.note;
+  document.getElementById('chKicker').textContent = 'Area ' + (cur + 1) + ' of ' + CHAPTERS.length;
+  document.getElementById('chProg').textContent = dcount + ' / ' + total;
+  document.getElementById('chFill').style.width = total ? (100 * dcount / total) + '%' : '0%';
+  const gdone = STEPS.filter(isDone).length;
+  document.getElementById('gamePct').textContent = gdone + ' / ' + STEPS.length;
+  document.getElementById('gameFill').style.width = (100 * gdone / STEPS.length) + '%';
+  document.getElementById('dots').innerHTML = CHAPTERS.map((c, i) => {
+    const cls = i === cur ? 'cur' : chapterUnlocked(i) ? 'reached' : 'locked';
+    return '<button class="' + cls + '" data-area="' + (chapterUnlocked(i) ? i : '') + '" title="' + esc(c.name) + '" aria-label="' + esc(c.name) + '"></button>';
+  }).join('');
+  const av = cs.filter(avail);
+  const fresh = av.filter(s => !known.has(s.id));
+  fresh.forEach(s => known.add(s.id));
+  save();
+  const stage = document.getElementById('stage');
+  if (av.length === 0) {
+    heroId = null;
+    if (cs.every(isDone)) {
+      const next = CHAPTERS[cur + 1];
+      stage.innerHTML = '<div class="clear-state"><span class="big">\u2726</span><h2>Area Clear</h2><p>Everything in ' + esc(ch.name) + ' is done.</p>' +
+        (next ? '<button class="travel" data-travel="1">Travel \u2014 ' + esc(next.name) + '</button>' : '<p>The journey continues\u2026</p>') + '</div>';
+    } else {
+      stage.innerHTML = '<div class="clear-state"><h2>Nothing Available</h2><p>Progress elsewhere to unlock the remaining steps.</p></div>';
+    }
+  } else {
+    if (!heroId || !av.find(s => s.id === heroId)) heroId = av[0].id;
+    const heroFresh = fresh.find(s => s.id === heroId);
+    stage.innerHTML = heroHtml(stepById(heroId), !!heroFresh);
+  }
+  renderAlso(av, fresh);
+  const ln = document.getElementById('lockedNext');
+  const nx = CHAPTERS[cur + 1];
+  if (nx && !chapterUnlocked(cur + 1)) { ln.hidden = false; ln.innerHTML = '<span class="lk"><b>' + esc(nx.name) + '</b> \u00b7 lies beyond \u2014 finish this area first</span>'; } else ln.hidden = true;
+}
+function renderAlso(av, fresh) {
+  const rest = av.filter(s => s.id !== heroId);
+  const nNew = fresh.filter(f => f.id !== heroId).length;
+  const sub = document.getElementById('alsoSub');
+  const list = document.getElementById('alsoList');
+  if (rest.length === 0) {
+    sub.innerHTML = 'no other open paths';
+    list.innerHTML = '<div class="empty">Nothing else to do here right now.</div>';
+    return;
+  }
+  sub.innerHTML = nNew > 0
+    ? '<span class="new">\u25c6 ' + nNew + ' new path' + (nNew === 1 ? '' : 's') + ' revealed</span>'
+    : rest.length + ' open path' + (rest.length === 1 ? '' : 's') + ' \u00b7 click one to make it your main objective';
+  list.innerHTML = rest.map(s => {
+    const f = fresh.find(x => x.id === s.id);
+    return '<button class="pill' + (f ? ' fresh' : '') + '" data-focus="' + s.id + '">' +
+      '<span class="ptitle">' + esc(s.char || TYPE_LABEL[s.type]) + '</span>' +
+      '<span class="prow"><span class="pi">' + ICONS[s.type] + '</span><span class="pshort">' + esc(shortText(s.text)) + '</span>' +
+      (f ? '<span class="ntag">new</span>' : '') + '</span></button>';
+  }).join('');
+}
+function heroHtml(s, isFresh) {
+  const label = s.char ? '<b>' + esc(s.char) + '</b>' : TYPE_LABEL[s.type];
+  const counter = s.count ? '<div class="counter"><button data-bump="-1" aria-label="Decrease">\u2212</button><output id="cnt">' + (counters[s.id] || 0) + '/' + s.count + '</output><button data-bump="1" aria-label="Increase">+</button></div>' :
+    '<button class="checkbtn' + (s.type === 'boss' ? ' bossbtn' : '') + '" data-complete="' + s.id + '" aria-label="Complete this objective">\u2713</button>';
+  const warn = (s.deadline ? '<p class="hwarn">\u23f3 Do before ' + esc(s.deadline) + ' \u2014 ' + esc(s.reason) + '</p>' : '') + (s.warn ? '<p class="hwarn">\u26a0 ' + esc(s.warn) + '</p>' : '');
+  const chips = (s.conf || []).map((c) => '<button class="chip chip-' + c.sev + '" data-conf="1" aria-expanded="false">' + c.sev + '</button>').join('');
+  const panel = (s.conf || []).length ? '<div class="confpanel" id="confpanel" hidden>' + s.conf.map(c =>
+    '<p class="t"><strong>' + esc(c.title) + '</strong></p><p>' + esc(c.desc) + '</p><p><strong>Resolution:</strong> ' + esc(c.res) + '</p>').join('') + '</div>' : '';
+  return '<div class="hero' + (s.type === 'boss' ? ' boss' : '') + (isFresh ? ' fresh' : '') + '"><span class="hicon">' + ICONS[s.type] + '</span>' +
+    '<span class="htag">' + TYPE_LABEL[s.type] + (s.char ? ' \u00b7 ' : '') + label + '</span>' +
+    (s.questTitle ? '<p class="hquest">' + esc(s.questTitle) + '</p>' : '') +
+    '<p class="htext">' + esc(s.text) + '</p>' +
+    warn + counter + chips + panel +
+    (s.reward ? '<p class="hreward">\u2726 Reward \u2014 ' + esc(s.reward) + '</p>' : '') + '</div>';
+}
+function focusStep(id) { heroId = id; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function completeStep(id) {
+  const s = stepById(id);
+  const dependents = STEPS.filter(x => x.deadline && !isDone(x) && x.req.includes(id));
+  if (dependents.length && !confirm('Completing this may lock you out of:\n' + dependents.map(x => '\u2022 ' + (x.char || TYPE_LABEL[x.type]) + ' \u2014 ' + x.reason).join('\n') + '\n\nContinue?')) return;
+  done.add(id); save(); render();
+}
+function bump(d) {
+  const s = stepById(heroId); const max = s.count;
+  counters[s.id] = Math.max(0, Math.min(max, (counters[s.id] || 0) + d)); save(); render();
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button');
+  if (t) {
+    if (t.dataset.complete) return completeStep(t.dataset.complete);
+    if (t.dataset.focus) return focusStep(t.dataset.focus);
+    if (t.dataset.bump) return bump(Number(t.dataset.bump));
+    if (t.dataset.conf) { const p = document.getElementById('confpanel'); if (p) p.hidden = !p.hidden; return; }
+    if (t.dataset.area !== undefined && t.dataset.area !== '') return goTo(Number(t.dataset.area));
+    if (t.dataset.travel) { heroId = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    return;
+  }
+});
+function goTo(i) { if (chapterUnlocked(i)) { cur = i; heroId = null; render(); } }
+function resetProgress() { if (confirm('Reset all mockup progress?')) { done = new Set(); counters = {}; cur = 0; heroId = null; known = new Set(); save(); render(); } }
+render();
+</script></body></html>
