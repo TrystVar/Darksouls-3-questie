@@ -18,5 +18,8 @@ coverage/
 # Logs
 *.log
 
+# Local preview captures (screenshots of the running site)
+.preview/
+
 # Session tooling
 .vibe/
