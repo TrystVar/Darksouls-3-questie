@@ -198,20 +198,20 @@ and `bun run build` refuses to build with it.
 ## Deployment
 
 `.github/workflows/deploy-pages.yml` builds and deploys on every push to `master` (and on
-manual dispatch): Bun install, `bun run build` (validator included), `configure-pages`,
-upload `dist/`, then `actions/deploy-pages`.
+manual dispatch): Bun install, `bun run build` (validator included), upload `dist/`, then
+`actions/deploy-pages`.
 
 **Prerequisites, once per repository:**
 
 1. Pages must be available for the repository. Pages requires a **public** repository on
    GitHub Free; private repositories need GitHub Pro, Team or Enterprise. This repository is
    private, so it needs Pro (or to be made public) before Pages can be enabled.
-2. **Settings → Pages → Source → GitHub Actions.** This is a one-time owner step: the workflow
-   token cannot create the Pages site itself (an `enablement: true` on
-   `actions/configure-pages` fails with "Resource not accessible by integration"), so the
-   workflow only resolves the base path and leaves enabling to you.
+2. **Settings → Pages → Source → GitHub Actions.** This is a one-time owner step. The workflow
+   deliberately does not use `actions/configure-pages`: it cannot create the Pages site with
+   the workflow token ("Resource not accessible by integration") and it fails the whole job
+   while Pages is off, while the base path already comes from `BASE_PATH` below.
 
-Until Pages is enabled, the `build` job stays green and the `deploy` job fails with
+Until Pages is enabled, the `build` job stays green and only the `deploy` job fails with
 "Ensure GitHub Pages has been enabled" — the app is not the problem.
 
 GitHub Pages serves this project site under `/Darksouls-3-questie/`, so:
