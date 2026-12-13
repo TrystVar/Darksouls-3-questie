@@ -98,7 +98,7 @@ h2{margin:0;font-size:.95rem;font-weight:600}
 </style></head><body>
 <header class="topbar"><div class="nav"><span class="nav-brand">DS3 Timeline<small>v1.0.0</small></span>
 <div class="nav-links"><a href="#timeline" class="active">Timeline</a><a href="#quests" class="">Quests</a><a href="#endings" class="">Endings</a><a href="#conflicts" class="">Conflicts</a><a href="#settings" class="">Settings</a></div>
-<button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">☀</button></div></header>
+</div></header>
 <div class="wrap">
 <section class="progress-block" aria-label="Overall progress">
     <div class="progress-row"><span class="progress-label">Road to the First Flame</span><span class="progress-nums">14 / 62 steps · 23%</span></div>
@@ -322,7 +322,6 @@ h2{margin:0;font-size:.95rem;font-weight:600}
 </div>
 <button class="jump-btn" onclick="document.querySelector('.chapter[open]').scrollIntoView({behavior:'smooth'})">⏵ Jump to current</button>
 <script>
-function toggleTheme(){const d=document.documentElement;const t=d.getAttribute('data-theme')==='light'?'dark':'light';d.setAttribute('data-theme',t);}
 function togglePanel(id){const p=document.getElementById('panel-'+id);if(p){p.hidden=!p.hidden;}}
 function bump(id,d){const o=document.getElementById('cnt-'+id);if(!o)return;const[m,x]=o.textContent.split('/').map(Number);const n=Math.max(0,Math.min(x,m+d));o.textContent=n+'/'+x;const step=document.getElementById('step-'+id);if(step)step.classList.toggle('done',n>=x);}
 </script></body></html>

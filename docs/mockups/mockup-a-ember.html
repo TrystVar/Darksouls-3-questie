@@ -93,7 +93,6 @@ h2{font-size:1rem;color:var(--gold);margin:0}
 <div class="wrap"><nav class="nav" aria-label="Main">
     <div class="nav-brand">Dark Souls III <span>Side Quest Timeline</span></div>
     <div class="nav-links"><a href="#timeline" class="active" aria-current="page">Timeline</a><a href="#quests" class="" >Quests</a><a href="#endings" class="" >Endings</a><a href="#conflicts" class="" >Conflicts</a><a href="#settings" class="" >Settings</a></div>
-    <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle light and dark theme">☀</button>
   </nav>
 <h1 style="font-size:1.5rem;margin:24px 0 0;text-align:center">❆ Timeline ❆</h1>
 <section class="progress-block" aria-label="Overall progress">
@@ -317,7 +316,6 @@ h2{font-size:1rem;color:var(--gold);margin:0}
   </footer></div>
 <button class="jump-btn" onclick="document.querySelector('.chapter[open]').scrollIntoView({behavior:'smooth'})">⏵ Jump to current</button>
 <script>
-function toggleTheme(){const d=document.documentElement;const t=d.getAttribute('data-theme')==='light'?'dark':'light';d.setAttribute('data-theme',t);}
 function togglePanel(id){const p=document.getElementById('panel-'+id);if(p){p.hidden=!p.hidden;}}
 function bump(id,d){const o=document.getElementById('cnt-'+id);if(!o)return;const[m,x]=o.textContent.split('/').map(Number);const n=Math.max(0,Math.min(x,m+d));o.textContent=n+'/'+x;const step=document.getElementById('step-'+id);if(step)step.classList.toggle('done',n>=x);}
 </script></body></html>
