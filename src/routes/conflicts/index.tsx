@@ -6,6 +6,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { ConflictsIndex } from "../../components/ConflictsIndex";
+import { OverallProgress } from "../../components/ProgressBar";
 
 export const Route = createFileRoute("/conflicts/")({
   head: () => ({ meta: [{ title: "Conflicts — DS3 quest timeline" }] }),
@@ -17,11 +18,17 @@ function ConflictsPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-6">
-      <h1 className="text-xl font-semibold">Conflicts</h1>
-      <p className="text-sm text-muted">
-        Every conflict in the dataset, grouped by severity. These also appear inline on the step
-        cards in the timeline — this page is the reference index.
-      </p>
+      <header className="space-y-3">
+        <div>
+          <p className="text-xs uppercase tracking-[0.42em] text-faint">Reference · what breaks what</p>
+          <h1 className="mt-1 text-xl font-semibold">Conflicts</h1>
+          <p className="mt-1 text-sm italic text-muted">
+            Every conflict in the dataset, grouped by severity. These also appear inline on the step
+            cards in the timeline — this page is the reference index.
+          </p>
+        </div>
+        <OverallProgress />
+      </header>
       <ConflictsIndex
         onGoToStep={(step) => {
           void navigate({ to: "/", search: { step: step.id } });

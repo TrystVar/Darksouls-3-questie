@@ -4,7 +4,7 @@
  * and an "Also Open" rail with the area's other available objectives. The
  * classic full timeline stays available as the "Detail" view (routes/index.tsx).
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { ConflictChips } from "./ConflictChips";
 import { RouteSelector } from "./RouteSelector";
@@ -78,10 +78,26 @@ export function FocusView({
     [chSteps, progress],
   );
 
+  const store = useStore();
+
+  // New-path reveal (mockup-d-focus): steps that become available for the
+  // first time are "fresh" — gold sub-heading, "new" tags, hero glow — and are
+  // then recorded as seen. Mockup-d-focus persists the same `known` set.
+  const fresh = useMemo(
+    () => available.filter((s) => !progress.known[s.id]),
+    [available, progress.known],
+  );
+  useEffect(() => {
+    if (fresh.length === 0) return;
+    store.markKnown(fresh.map((s) => s.id));
+  }, [fresh, store]);
+
   if (!chapter) return null; // no visible chapters at all (e.g. every filter off)
 
   const hero = available.find((s) => s.id === heroId) ?? available[0];
   const rest = available.filter((s) => s !== hero);
+  const freshRest = fresh.filter((s) => s !== hero);
+  const heroFresh = hero ? fresh.some((s) => s.id === hero.id) : false;
   const allDone = chSteps.length > 0 && chSteps.every((s) => status.isDone(s, progress));
   const nextChapter = chapters[cur + 1];
   const nextLocked = !!nextChapter && cur + 1 > currentIdx;
@@ -91,7 +107,7 @@ export function FocusView({
     <div className="grid w-full gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="flex min-w-0 flex-col items-center">
         {/* Area dots: visited areas before/at the current one are reachable */}
-        <div className="flex flex-wrap justify-center gap-3 py-2">
+        <div role="group" aria-label="Areas" className="flex flex-wrap justify-center gap-3 py-2">
           {chapters.map((c, i) => {
             const reachable = i <= currentIdx;
             const active = i === cur;
@@ -158,19 +174,24 @@ export function FocusView({
 
         {/* Stage: hero card or the clear / nothing-available states */}
         {hero ? (
-          <HeroCard key={hero.id} step={hero} />
+          <HeroCard key={hero.id} step={hero} fresh={heroFresh} />
         ) : allDone ? (
-          <div className="focus-hero card mt-4 w-full max-w-xl p-8 text-center">
+          <div className="focus-hero card rise mt-4 w-full max-w-xl p-8 text-center">
             <span aria-hidden="true" className="block text-3xl text-gold">✦</span>
             <h3 className="mt-2 text-lg font-semibold uppercase tracking-[0.3em]">Area clear</h3>
             <p className="mt-1 text-sm italic text-muted">
               Everything in {chapter.name} is done.
             </p>
-            {nextChapter && (
+            {nextChapter && !nextLocked && (
               <button
                 type="button"
                 className="tap mt-6 rounded-lg border-2 px-8 text-sm font-semibold uppercase tracking-[0.24em]"
-                style={{ borderColor: "var(--muted)", color: "var(--ink)" }}
+                style={{
+                  borderColor: "var(--muted)",
+                  outline: "1px solid var(--hairline)",
+                  outlineOffset: 4,
+                  color: "var(--ink)",
+                }}
                 onClick={() => setPinned(Math.min(cur + 1, chapters.length - 1))}
               >
                 Travel — {nextChapter.name}
@@ -179,7 +200,7 @@ export function FocusView({
             {!nextChapter && <p className="mt-6 text-sm italic text-faint">The journey continues…</p>}
           </div>
         ) : (
-          <div className="focus-hero card mt-4 w-full max-w-xl p-8 text-center">
+          <div className="focus-hero card rise mt-4 w-full max-w-xl p-8 text-center">
             <h3 className="text-lg font-semibold uppercase tracking-[0.3em]">Nothing available</h3>
             <p className="mt-1 text-sm italic text-muted">
               Progress elsewhere to unlock the remaining steps.
@@ -213,14 +234,34 @@ export function FocusView({
         >
           Also Open
         </h2>
-        <p className="mt-1 text-center text-xs italic text-faint">
-          {rest.length === 0
-            ? "no other open paths"
-            : `${rest.length} open path${rest.length === 1 ? "" : "s"} · click one to make it your main objective`}
-        </p>
+        {rest.length === 0 ? (
+          <p className="mt-1 text-center text-xs italic text-faint">no other open paths</p>
+        ) : freshRest.length > 0 ? (
+          <p className="mt-1 text-center text-xs font-semibold text-gold">
+            <span aria-hidden="true">◆</span> {freshRest.length} new path
+            {freshRest.length === 1 ? "" : "s"} revealed
+          </p>
+        ) : (
+          <p className="mt-1 text-center text-xs italic text-faint">
+            {rest.length} open path{rest.length === 1 ? "" : "s"} · click one to make it your main
+            objective
+          </p>
+        )}
         <div className="mt-4 grid gap-3">
           {rest.map((s) => (
-            <AlsoOpenPill key={s.id} step={s} onFocus={() => setHeroId(s.id)} />
+            <AlsoOpenPill
+              key={s.id}
+              step={s}
+              fresh={fresh.some((f) => f.id === s.id)}
+              onFocus={() => {
+                setHeroId(s.id);
+                try {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                } catch {
+                  // no window: no-op
+                }
+              }}
+            />
           ))}
           {rest.length === 0 && (
             <p className="px-4 py-4 text-center text-sm italic text-faint">
@@ -234,7 +275,7 @@ export function FocusView({
 }
 
 /** The big center card for the focused objective (mockup .hero). */
-function HeroCard({ step }: { step: Step }) {
+function HeroCard({ step, fresh = false }: { step: Step; fresh?: boolean }) {
   const progress = useProgress();
   const store = useStore();
   const { toggleStep } = useStepActions();
@@ -259,7 +300,7 @@ function HeroCard({ step }: { step: Step }) {
     <article
       id={`focus-${step.id}`}
       aria-label={stepName(step)}
-      className={`focus-hero card mt-4 w-full max-w-xl p-7 text-center ${isBoss ? "border-2" : ""}`}
+      className={`focus-hero card rise mt-4 w-full max-w-xl p-7 text-center ${isBoss ? "focus-hero-boss border-2" : ""} ${fresh ? "fresh-glow" : ""}`}
       style={isBoss ? { borderColor: "var(--edge2)" } : undefined}
     >
       <span
@@ -277,7 +318,7 @@ function HeroCard({ step }: { step: Step }) {
           </span>
         )}
       </p>
-      {quest && !character && quest.category !== "main" && (
+      {quest && quest.category !== "main" && (
         <p className="mt-1 text-xs uppercase tracking-[0.22em] text-muted">{quest.title}</p>
       )}
       <p
@@ -292,7 +333,7 @@ function HeroCard({ step }: { step: Step }) {
         </p>
       )}
       {dlStatus === "missed" && (
-        <p className="mt-3 text-sm" style={{ color: "var(--sev-fatal)" }}>
+        <p role="alert" className="mt-3 text-sm" style={{ color: "var(--sev-fatal)" }}>
           <span aria-hidden="true">✖</span> Missed — {step.deadline?.reason}
         </p>
       )}
@@ -303,7 +344,8 @@ function HeroCard({ step }: { step: Step }) {
       )}
 
       {/* Complete button / counter, matching the StepCard semantics (incl. the
-          deadline confirmation guard via useStepActions). */}
+          deadline confirmation guard via useStepActions). The check is the
+          mockup's oversized "seal" (92px, 110px for bosses). */}
       <div className="mt-5 flex items-center justify-center">
         {step.type === "info" ? (
           <span className="text-xs text-faint">Informational step — nothing to do</span>
@@ -316,7 +358,12 @@ function HeroCard({ step }: { step: Step }) {
             <button
               type="button"
               className="tap rounded-full border text-xl leading-none"
-              style={{ borderColor: "var(--edge2)", color: "var(--gold)" }}
+              style={{
+                width: 54,
+                height: 54,
+                borderColor: "var(--edge2)",
+                color: "var(--gold)",
+              }}
               aria-label="Decrease count"
               onClick={() => store.setCounter(step.id, count - 1)}
             >
@@ -331,7 +378,12 @@ function HeroCard({ step }: { step: Step }) {
             <button
               type="button"
               className="tap rounded-full border text-xl leading-none"
-              style={{ borderColor: "var(--edge2)", color: "var(--gold)" }}
+              style={{
+                width: 54,
+                height: 54,
+                borderColor: "var(--edge2)",
+                color: "var(--gold)",
+              }}
               aria-label="Increase count"
               onClick={() => store.setCounter(step.id, count + 1)}
             >
@@ -344,8 +396,13 @@ function HeroCard({ step }: { step: Step }) {
             role="checkbox"
             aria-checked={false}
             aria-label={`Complete “${stepName(step)}”`}
-            className={`tap rounded-full border-2 ${isBoss ? "h-16 w-16 text-2xl" : "h-14 w-14 text-xl"}`}
-            style={{ borderColor: isBoss ? "var(--gold)" : "var(--ember)", color: isBoss ? "var(--gold)" : "var(--ember)" }}
+            className="tap focus-check"
+            style={{
+              width: isBoss ? 110 : 92,
+              height: isBoss ? 110 : 92,
+              borderColor: isBoss ? "var(--gold)" : "var(--ember)",
+              color: isBoss ? "var(--gold)" : "var(--ember)",
+            }}
             onClick={() => toggleStep(step)}
           >
             <span aria-hidden="true">✓</span>
@@ -388,7 +445,15 @@ function HeroCard({ step }: { step: Step }) {
 }
 
 /** A pill in the "Also Open" rail (mockup .pill). */
-function AlsoOpenPill({ step, onFocus }: { step: Step; onFocus: () => void }) {
+function AlsoOpenPill({
+  step,
+  fresh = false,
+  onFocus,
+}: {
+  step: Step;
+  fresh?: boolean;
+  onFocus: () => void;
+}) {
   const progress = useProgress();
   const character = step.character
     ? status.idx.characterById.get(step.character)?.name
@@ -399,7 +464,7 @@ function AlsoOpenPill({ step, onFocus }: { step: Step; onFocus: () => void }) {
     <button
       type="button"
       onClick={onFocus}
-      className="focus-pill tap card flex w-full flex-col items-center gap-1.5 p-4 text-center"
+      className={`focus-pill tap card rise flex w-full flex-col items-center gap-1.5 p-4 text-center`}
     >
       <span className="text-xs font-semibold uppercase tracking-[0.26em] text-gold">
         {character ?? TYPE_LABELS[step.type] ?? step.type}
@@ -409,6 +474,14 @@ function AlsoOpenPill({ step, onFocus }: { step: Step; onFocus: () => void }) {
           <TypeIcon type={step.type} className="h-4 w-4" />
         </span>
         <span className="text-sm text-muted">{shortText(step.text)}</span>
+        {fresh && (
+          <span
+            className="rounded-full border px-1.5 text-[0.65rem] font-semibold uppercase"
+            style={{ borderColor: "var(--gold)", color: "var(--gold)" }}
+          >
+            new
+          </span>
+        )}
         {conflicted && (
           <span className={`chip ${status.deadlineStatus(step, progress) === "at-risk" || status.deadlineStatus(step, progress) === "missed" ? "chip-missable" : "chip-exclusive"}`}>
             <span aria-hidden="true">⚠</span> risk

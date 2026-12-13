@@ -29,8 +29,11 @@ export function QuestDetail({ quest }: { quest: Quest }) {
   return (
     <article className="space-y-4" aria-labelledby={`quest-${quest.id}-heading`}>
       <header className="card p-4">
-        <h2 id={`quest-${quest.id}-heading`} className="text-lg font-semibold">
+        <h2 id={`quest-${quest.id}-heading`} className="flex flex-wrap items-center gap-2 text-lg font-semibold">
           {quest.title}
+          {quest.optional && (
+            <span className="text-sm italic font-normal text-gold">optional</span>
+          )}
         </h2>
         <p className="mt-1 text-sm text-muted">{quest.summary}</p>
         {characters && (

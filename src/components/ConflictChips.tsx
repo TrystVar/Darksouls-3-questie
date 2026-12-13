@@ -1,8 +1,9 @@
 /**
  * Severity chips for a list of conflict ids, with the inline expandable detail
  * panel (spec §8): opens in place on the card — no modal, no drawer — so the
- * player keeps their scroll position. Shared by StepCard, QuestDetail and the
- * Endings page.
+ * player keeps their scroll position. Each chip shows the conflict's severity
+ * word (mockup-d-stepcard) and owns the panel that opens beneath it. Shared by
+ * StepCard, QuestDetail and the Endings page.
  */
 import { useState } from "react";
 
@@ -17,9 +18,11 @@ export function resolveConflicts(conflictIds?: string[]): Conflict[] {
 }
 
 export function ConflictChips({ conflictIds }: { conflictIds?: string[] }) {
-  const [show, setShow] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const conflicts = resolveConflicts(conflictIds);
   if (conflicts.length === 0) return null;
+
+  const open = conflicts.find((c) => c.id === openId);
 
   return (
     <div className="mt-2">
@@ -28,42 +31,41 @@ export function ConflictChips({ conflictIds }: { conflictIds?: string[] }) {
           <button
             key={c.id}
             type="button"
-            aria-expanded={show}
-            aria-controls={c.id}
+            aria-expanded={openId === c.id}
+            aria-controls={`conflict-panel-${c.id}`}
             className={`chip chip-${c.severity}`}
-            onClick={() => setShow((v) => !v)}
+            onClick={() => setOpenId(openId === c.id ? null : c.id)}
           >
-            <span aria-hidden="true">{severityGlyph(c.severity)}</span> {c.title}
+            <span aria-hidden="true">{severityGlyph(c.severity)}</span> {c.severity}
           </button>
         ))}
       </div>
-      {show && (
-        <div className="mt-1.5 space-y-3 rounded-lg border border-hairline bg-paper2/60 p-2.5 text-xs">
-          {conflicts.map((c) => (
-            <div key={c.id} id={c.id}>
-              <p className="font-semibold">
-                <span className={`chip chip-${c.severity} mr-1.5`}>
-                  <span aria-hidden="true">{severityGlyph(c.severity)}</span> {c.severity}
-                </span>
-                {c.title}
-              </p>
-              <p className="mt-1">{c.description}</p>
-              <p className="mt-1">
-                <span className="font-medium">Resolution:</span> {c.resolution}
-              </p>
-              {c.affects.length > 0 && (
-                <p className="mt-1 text-faint">
-                  Affects:{" "}
-                  {c.affects
-                    .map((qid) => status.idx.questById.get(qid)?.title ?? qid)
-                    .join(", ")}
-                </p>
-              )}
-              {c.confidence && (
-                <p className="mt-1 text-faint">Unverified detail (confidence: {c.confidence}).</p>
-              )}
-            </div>
-          ))}
+      {open && (
+        <div
+          id={`conflict-panel-${open.id}`}
+          className="mt-1.5 rounded-lg border border-hairline bg-paper2/60 p-2.5 text-xs"
+        >
+          <p className="font-semibold">
+            <span className={`chip chip-${open.severity} mr-1.5`}>
+              <span aria-hidden="true">{severityGlyph(open.severity)}</span> {open.severity}
+            </span>
+            {open.title}
+          </p>
+          <p className="mt-1">{open.description}</p>
+          <p className="mt-1">
+            <span className="font-medium">Resolution:</span> {open.resolution}
+          </p>
+          {open.affects.length > 0 && (
+            <p className="mt-1 text-faint">
+              Affects:{" "}
+              {open.affects
+                .map((qid) => status.idx.questById.get(qid)?.title ?? qid)
+                .join(", ")}
+            </p>
+          )}
+          {open.confidence && (
+            <p className="mt-1 text-faint">Unverified detail (confidence: {open.confidence}).</p>
+          )}
         </div>
       )}
     </div>

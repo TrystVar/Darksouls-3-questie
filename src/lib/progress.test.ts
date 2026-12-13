@@ -93,13 +93,32 @@ describe("createProgressStore", () => {
     expect(s2.get().settings.includeDlc).toBe(true);
   });
 
-  test("counter clamps to step count; reset clears everything", () => {
+  test("counter clamps to step count; resetProgress keeps routes and settings", () => {
     const store = createProgressStore(ds3, createMemoryStorage(), 0);
     store.setCounter("yoel_yuria.02", 99);
     expect(store.get().counters["yoel_yuria.02"]).toBe(5);
     store.setDone("reach.cemetery_of_ash", true);
+    store.setRoute("anri_routes", "anri_route_2");
+    store.updateSettings({ includeDlc: true });
+    store.markKnown(["reach.cemetery_of_ash"]);
+    store.resetProgress();
+    expect(store.get().done).toEqual({});
+    expect(store.get().counters).toEqual({});
+    expect(store.get().known).toEqual({});
+    expect(store.get().routes["anri_routes"]).toBe("anri_route_2");
+    expect(store.get().settings.includeDlc).toBe(true);
     store.reset();
     expect(store.get()).toEqual(defaultProgress());
+  });
+
+  test("clearRoute reverts a group to not chosen; markKnown records only new ids", () => {
+    const store = createProgressStore(ds3, createMemoryStorage(), 0);
+    store.setRoute("anri_routes", "anri_route_1");
+    store.clearRoute("anri_routes");
+    expect(store.get().routes["anri_routes"]).toBeUndefined();
+    store.markKnown(["reach.cemetery_of_ash"]);
+    store.markKnown(["reach.cemetery_of_ash"]);
+    expect(Object.keys(store.get().known)).toEqual(["reach.cemetery_of_ash"]);
   });
 
   test("importJson applies a valid file and throws on garbage", () => {

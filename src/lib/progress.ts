@@ -30,6 +30,9 @@ export interface Progress {
   /** route group id -> selected option id */
   routes: Record<string, string>;
   settings: Settings;
+  /** step ids already shown as available in the Focus view (mockup-d-focus:
+   * drives the "N new paths revealed" state; purely cosmetic, safe to lose). */
+  known: Record<string, true>;
 }
 
 export function defaultSettings(): Settings {
@@ -50,6 +53,7 @@ export function defaultProgress(): Progress {
     counters: {},
     routes: {},
     settings: defaultSettings(),
+    known: {},
   };
 }
 
@@ -131,7 +135,14 @@ export function sanitizeProgress(raw: unknown, d: Ds3Data): Progress {
     focusMode: asBool(s.focusMode, base.settings.focusMode),
   };
 
-  return { v: PROGRESS_VERSION, done, counters, routes, settings };
+  const known: Record<string, true> = {};
+  if (r.known && typeof r.known === "object") {
+    for (const [k, v] of Object.entries(r.known as Record<string, unknown>)) {
+      if (v === true && idx.stepById.has(k)) known[k] = true;
+    }
+  }
+
+  return { v: PROGRESS_VERSION, done, counters, routes, settings, known };
 }
 
 /** Read and sanitize progress from storage. Returns defaults on any failure. */
@@ -172,6 +183,13 @@ export interface ProgressStore {
   setDone(stepId: string, done: boolean): void;
   setCounter(stepId: string, value: number): void;
   setRoute(groupId: string, optionId: string): void;
+  /** Revert a route group to "Not chosen" (mockup-d-settings/mockup-d-endings). */
+  clearRoute(groupId: string): void;
+  /** Record step ids as seen in the Focus view (no-op for already-known ids). */
+  markKnown(stepIds: string[]): void;
+  /** Reset ticks, counters and seen-paths; keep routes and settings
+   * (mockup-d-settings). */
+  resetProgress(): void;
   updateSettings(patch: Partial<Settings>): void;
   reset(): void;
   importJson(json: string): void;
@@ -259,9 +277,31 @@ export function createProgressStore(
         p.routes[groupId] = optionId;
       });
     },
+    clearRoute(groupId) {
+      if (!idx.routeGroupById.has(groupId)) return;
+      update((p) => {
+        delete p.routes[groupId];
+      });
+    },
+    markKnown(stepIds) {
+      const fresh = stepIds.filter((id) => idx.stepById.has(id) && !state.known[id]);
+      if (fresh.length === 0) return;
+      update((p) => {
+        for (const id of fresh) p.known[id] = true;
+      });
+    },
     updateSettings(patch) {
       update((p) => {
         p.settings = { ...p.settings, ...patch };
+      });
+    },
+    resetProgress() {
+      // Mockup-d-settings: reset clears ticks, counters and the seen-paths
+      // memory, but keeps route choices and settings.
+      update((p) => {
+        p.done = {};
+        p.counters = {};
+        p.known = {};
       });
     },
     reset() {

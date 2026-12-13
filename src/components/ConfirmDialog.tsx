@@ -1,7 +1,9 @@
 /**
  * Small accessible confirmation dialog: focus trap, Escape to cancel, backdrop
- * click to cancel, initial focus on the destructive/primary action. All state
- * changes are announced by the role="dialog" + aria-modal semantics.
+ * click to cancel. Per mockup-d-dialogs, initial focus lands on the safe
+ * (Cancel / Keep current) button — never on the committing one — and the
+ * committing action is the last tab stop. All state changes are announced by
+ * the role="dialog" + aria-modal semantics.
  */
 import { useEffect, useRef, type ReactNode } from "react";
 
@@ -32,14 +34,14 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const confirmRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    confirmRef.current?.focus();
+    cancelRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -89,14 +91,20 @@ export function ConfirmDialog({
           {title}
         </h2>
         {children && <div className="mt-3 text-sm text-muted">{children}</div>}
-        <div className="mt-5 flex justify-end gap-3">
-          <button type="button" className="tap rounded-lg border border-edge px-4" onClick={onCancel}>
+        {/* Buttons stack on narrow screens (mockup-d-dialogs mobile): full
+            width, 44px tall, committing action last. */}
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <button
+            ref={cancelRef}
+            type="button"
+            className="tap rounded-lg border border-edge px-4 sm:min-w-28"
+            onClick={onCancel}
+          >
             {cancelLabel}
           </button>
           <button
-            ref={confirmRef}
             type="button"
-            className="tap rounded-lg px-4 font-medium"
+            className="tap rounded-lg px-4 font-medium sm:min-w-28"
             style={
               tone === "danger"
                 ? {

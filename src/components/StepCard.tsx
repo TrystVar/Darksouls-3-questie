@@ -4,8 +4,6 @@
  * and inline expandable panels for deadlines and conflicts — no modals or
  * drawers, so the player keeps their scroll position.
  */
-import { useState } from "react";
-
 import { TYPE_LABELS, TypeIcon } from "./icons";
 import { ConflictChips } from "./ConflictChips";
 import { RouteSelector } from "./RouteSelector";
@@ -30,7 +28,6 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
   const progress = useProgress();
   const store = useStore();
   const { toggleStep } = useStepActions();
-  const [showDeadline, setShowDeadline] = useState(false);
 
   const done = status.isDone(step, progress);
   const blocked = status.blockedInfo(step, progress);
@@ -64,156 +61,14 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
       id={`step-${step.id}`}
       aria-label={stepName(step)}
       className={`card relative p-3 transition-opacity ${dim ? "opacity-50" : ""} ${isBoss ? "border-2 py-4" : ""}`}
-      style={selected ? { borderColor: "var(--ember)", boxShadow: "0 0 0 1px var(--ember)" } : undefined}
+      style={{
+        ...(selected ? { borderColor: "var(--ember)", boxShadow: "0 0 0 1px var(--ember)" } : undefined),
+        ...(isBoss ? { borderColor: "var(--edge2)" } : undefined),
+      }}
     >
-      <div className="flex items-start gap-3">
-        {/* type icon, doubling as the timeline node */}
-        <span
-          aria-hidden="true"
-          className={`mt-0.5 inline-flex shrink-0 items-center justify-center rounded-full border ${isBoss ? "h-11 w-11" : "h-9 w-9"}`}
-          style={{
-            borderColor: done ? "var(--ok)" : "var(--edge)",
-            color: done ? "var(--ok)" : "var(--ember)",
-          }}
-        >
-          <TypeIcon type={step.type} className={isBoss ? "h-6 w-6" : "h-5 w-5"} />
-        </span>
-
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-faint">
-              {TYPE_LABELS[step.type] ?? step.type}
-            </span>
-            {isBoss && step.boss?.name && (
-              <span className="text-sm font-semibold">{step.boss.name}</span>
-            )}
-            {character && <span className="text-muted">{character.name}</span>}
-            {quest && !character && quest.category !== "main" && (
-              <span className="text-muted">{quest.title}</span>
-            )}
-            {step.optional && (
-              <span className="rounded border border-edge px-1.5 py-0.5 text-faint">Optional</span>
-            )}
-            {routeLabelOf(step) && (
-              <span className="rounded border px-1.5 py-0.5" style={{ borderColor: "var(--sev-exclusive)", color: "var(--sev-exclusive)" }}>
-                {routeLabelOf(step)}
-              </span>
-            )}
-          </p>
-
-          <p
-            className={`mt-1 text-sm leading-relaxed ${isBoss ? "text-base font-medium" : ""} ${done ? "text-faint line-through" : ""}`}
-          >
-            {step.text}
-          </p>
-
-          {(step.reward || showUnverified) && (
-            <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-              {step.reward && (
-                <span className="text-muted">
-                  <span aria-hidden="true">✦</span> Reward — {step.reward}
-                </span>
-              )}
-              {showUnverified && (
-                <span
-                  className="rounded border border-edge px-1.5 py-0.5 text-faint"
-                  title={`This detail is not fully verified (confidence: ${step.confidence}).`}
-                >
-                  Unverified detail
-                </span>
-              )}
-            </p>
-          )}
-
-          {step.warning && (
-            <p className="mt-1.5 text-xs" style={{ color: "var(--sev-warning)" }}>
-              <span aria-hidden="true">⚠</span> {step.warning}
-            </p>
-          )}
-
-          {/* deadline badges (§7) */}
-          {dlStatus === "at-risk" && beforeStep && (
-            <div className="mt-2">
-              <button
-                type="button"
-                aria-expanded={showDeadline}
-                className="chip chip-missable"
-                onClick={() => setShowDeadline((v) => !v)}
-              >
-                <span aria-hidden="true">⌛</span> Do before: {stepName(beforeStep)}
-              </button>
-              {showDeadline && (
-                <div
-                  className="mt-1.5 rounded-lg p-2 text-xs"
-                  style={{
-                    background: "color-mix(in oklab, var(--sev-missable) 12%, transparent)",
-                    border: "1px solid color-mix(in oklab, var(--sev-missable) 45%, transparent)",
-                  }}
-                >
-                  <p>{step.deadline?.reason}</p>
-                  <p className="mt-1 text-faint">Missable if “{beforeStep.text}” is completed first.</p>
-                </div>
-              )}
-            </div>
-          )}
-          {dlStatus === "missed" && (
-            <div className="mt-2">
-              <span className="chip chip-fatal">
-                <span aria-hidden="true">✖</span> Missed — {step.deadline?.reason}
-              </span>
-              <div
-                className="mt-1.5 rounded-lg p-2 text-xs"
-                style={{
-                  background: "color-mix(in oklab, var(--sev-fatal) 10%, transparent)",
-                  border: "1px solid var(--sev-fatal)",
-                }}
-              >
-                You completed “{beforeStep?.text}” before this step. You can still try, but it may be too late.
-              </div>
-            </div>
-          )}
-
-          {/* conflict chips → inline expandable panel (§8) */}
-          <ConflictChips conflictIds={step.conflicts} />
-
-          {/* locked / blocked hints (§7) */}
-          {blocked.blocked && !done && (
-            <p className="mt-2 text-xs" style={{ color: "var(--sev-exclusive)" }}>
-              Blocked: needs{" "}
-              {blocked.missing
-                .map((m) => routeLabelOf(m) ?? m.id)
-                .filter((l, i, arr) => arr.indexOf(l) === i)
-                .join(", ")}
-            </p>
-          )}
-          {!blocked.blocked && !done && !available && firstUnmetStep && (
-            <button
-              type="button"
-              className="mt-2 text-xs text-faint underline underline-offset-2"
-              onClick={() =>
-                document
-                  .getElementById(`step-${firstUnmetStep.id}`)
-                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
-              }
-            >
-              Needs: {firstUnmetStep.text.length > 60 ? `${firstUnmetStep.text.slice(0, 57)}…` : firstUnmetStep.text}
-            </button>
-          )}
-
-          {/* route selector on the decision step (§6) */}
-          {isDecision && decisionGroup && (
-            <>
-              {decisionUnset && (
-                <p className="mt-2 text-xs text-muted italic">
-                  Route not chosen yet — pick one to reveal its steps.
-                </p>
-              )}
-              <RouteSelector groupId={decisionGroup.id} />
-            </>
-          )}
-        </div>
-
-        {/* checkbox or counter */}
+      {/* 44px action column first (mockup-d-stepcard): the checkbox sits on the
+          left edge so a right thumb can reach it one-handed. */}
+      <div className="flex items-start gap-4">
         <div className="shrink-0">
           {step.type === "info" ? (
             <span className="text-xs text-faint" title="Informational step — nothing to do">
@@ -250,11 +105,14 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
               role="checkbox"
               aria-checked={done}
               aria-label={done ? `Mark “${stepName(step)}” as not done` : `Complete “${stepName(step)}”`}
-              className="tap rounded-lg border-2"
+              className="tap rounded-full border-2"
               style={{
-                borderColor: done ? "var(--ok)" : "var(--edge2)",
+                width: 44,
+                height: 44,
+                borderColor: done ? "var(--ok)" : isBoss ? "var(--gold)" : "var(--ember)",
+                borderStyle: dim ? "dashed" : "solid",
                 background: done ? "color-mix(in oklab, var(--ok) 25%, transparent)" : "transparent",
-                color: done ? "var(--ok)" : "var(--muted)",
+                color: done ? "var(--ok)" : isBoss ? "var(--gold)" : "var(--ember)",
                 fontSize: isBoss ? "1.35rem" : "1.1rem",
               }}
               onClick={() => toggleStep(step)}
@@ -262,6 +120,146 @@ export function StepCard({ step, selected = false }: { step: Step; selected?: bo
               <span aria-hidden="true">{done ? "✓" : ""}</span>
               <span className="sr-only">{done ? "completed" : "not completed"}</span>
             </button>
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+            <span
+              aria-hidden="true"
+              style={{ color: isBoss ? "var(--gold)" : "var(--ember)" }}
+              className="inline-flex items-center"
+            >
+              <TypeIcon type={step.type} className="h-4 w-4" />
+            </span>
+            <span className="font-semibold uppercase tracking-wider text-faint">
+              {TYPE_LABELS[step.type] ?? step.type}
+            </span>
+            {isBoss && step.boss?.name && (
+              <span className="text-sm font-semibold">{step.boss.name}</span>
+            )}
+            {character && <span className="text-muted">{character.name}</span>}
+            {quest && !character && quest.category !== "main" && (
+              <span className="text-muted">{quest.title}</span>
+            )}
+            {step.optional && (
+              <span className="rounded border px-1.5 py-0.5" style={{ borderColor: "var(--gold)", color: "var(--gold)" }}>
+                Optional
+              </span>
+            )}
+            {routeLabelOf(step) && (
+              <span className="rounded border px-1.5 py-0.5" style={{ borderColor: "var(--ember)", color: "var(--ember)" }}>
+                {routeLabelOf(step)}
+              </span>
+            )}
+          </p>
+
+          <p
+            className={`mt-1 text-sm leading-relaxed ${isBoss ? "text-base font-medium" : ""} ${done ? "text-faint line-through" : ""}`}
+          >
+            {step.text}
+          </p>
+
+          {(step.reward || showUnverified) && (
+            <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+              {step.reward && (
+                <span className="rounded border px-1.5 py-0.5" style={{ borderColor: "var(--ok)", color: "var(--ok)" }}>
+                  <span aria-hidden="true">✦</span> Reward — {step.reward}
+                </span>
+              )}
+              {showUnverified && (
+                <span
+                  className="rounded border px-1.5 py-0.5"
+                  style={{ borderColor: "var(--sev-missable)", color: "var(--sev-missable)", borderStyle: "dashed" }}
+                  title={`This detail is not fully verified (confidence: ${step.confidence}).`}
+                >
+                  Unverified detail
+                </span>
+              )}
+            </p>
+          )}
+
+          {step.warning && (
+            <p className="mt-1.5 text-xs" style={{ color: "var(--sev-warning)" }}>
+              <span aria-hidden="true">⚠</span> {step.warning}
+            </p>
+          )}
+
+          {/* deadline badges (§7): the at-risk line is always visible, with the
+              reason inline (mockup-d-stepcard). */}
+          {dlStatus === "at-risk" && beforeStep && (
+            <p className="mt-2">
+              <span className="chip chip-missable">
+                <span aria-hidden="true">⌛</span> Do before: {stepName(beforeStep)}
+              </span>{" "}
+              <span className="text-xs" style={{ color: "var(--sev-missable)" }}>
+                {step.deadline?.reason}
+              </span>
+            </p>
+          )}
+          {dlStatus === "missed" && (
+            <div className="mt-2" role="alert">
+              <span className="chip chip-fatal">
+                <span aria-hidden="true">✖</span> Missed — {step.deadline?.reason}
+              </span>
+              <div
+                className="mt-1.5 rounded-lg p-2 text-xs"
+                style={{
+                  background: "color-mix(in oklab, var(--sev-fatal) 10%, transparent)",
+                  border: "1px solid var(--sev-fatal)",
+                }}
+              >
+                You completed “{beforeStep?.text}” before this step. You can still try, but it may be too late.
+              </div>
+            </div>
+          )}
+
+          {/* conflict chips → inline expandable panel (§8) */}
+          <ConflictChips conflictIds={step.conflicts} />
+
+          {/* locked / blocked hints (§7) */}
+          {blocked.blocked && !done && (
+            <p className="mt-2 text-xs" style={{ color: "var(--sev-exclusive)" }}>
+              Blocked — needs{" "}
+              {blocked.missing
+                .map((m) => routeLabelOf(m) ?? m.id)
+                .filter((l, i, arr) => arr.indexOf(l) === i)
+                .join(", ")}
+              {blocked.missing.some((m) => m.route) && (
+                <> — its requirements hide with the unselected route.</>
+              )}
+            </p>
+          )}
+          {!blocked.blocked && !done && !available && firstUnmetStep && (
+            <button
+              type="button"
+              className="mt-2 text-xs text-faint underline underline-offset-2"
+              onClick={() =>
+                document
+                  .getElementById(`step-${firstUnmetStep.id}`)
+                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
+              }
+            >
+              Needs: {firstUnmetStep.text.length > 60 ? `${firstUnmetStep.text.slice(0, 57)}…` : firstUnmetStep.text}
+            </button>
+          )}
+
+          {/* route selector on the decision step (§6); the placeholder is a
+              dashed, aria-disabled box with an explanatory label
+              (mockup-d-dialogs). */}
+          {isDecision && decisionGroup && (
+            <>
+              {decisionUnset && (
+                <p
+                  aria-disabled="true"
+                  className="mt-2 inline-block rounded-lg border border-dashed px-2.5 py-1.5 text-xs text-muted italic"
+                  style={{ borderColor: "var(--edge)" }}
+                >
+                  Route not chosen yet — pick one to reveal its steps.
+                </p>
+              )}
+              <RouteSelector groupId={decisionGroup.id} />
+            </>
           )}
         </div>
       </div>

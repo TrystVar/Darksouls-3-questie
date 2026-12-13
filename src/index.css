@@ -197,3 +197,64 @@ button.chip::after {
     linear-gradient(var(--edge2), var(--edge2)) right bottom/2px 24px;
   opacity: 0.6;
 }
+
+/* Boss hero (mockup .hero.boss): paper gradient and full-strength brackets. */
+.focus-hero-boss {
+  background: linear-gradient(170deg, var(--paper2), var(--paper) 70%);
+}
+.focus-hero-boss::before {
+  opacity: 1;
+}
+
+/* "New path revealed" motion (mockup-d-focus freshGlow/rise). The
+   prefers-reduced-motion block above neutralizes both for affected users. */
+@keyframes fresh-glow {
+  0%,
+  100% {
+    box-shadow: 0 3px 10px var(--shadow);
+  }
+  45% {
+    box-shadow:
+      0 3px 10px var(--shadow),
+      0 0 26px 4px color-mix(in oklab, var(--gold) 50%, transparent);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fresh-glow {
+  animation: fresh-glow 1.5s ease-in-out 3;
+}
+.rise {
+  animation: rise 0.5s ease;
+}
+
+/* Hero complete "seal" (mockup .checkbtn): oversized circle with a double
+   outline; hover fills, active presses. */
+.focus-check {
+  border-radius: 9999px;
+  border: 2px solid var(--ember);
+  outline: 1px solid var(--edge2);
+  outline-offset: 4px;
+  font-size: 2rem;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.1s;
+}
+.focus-check:hover {
+  background: color-mix(in oklab, var(--ember) 14%, transparent);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.focus-check:active {
+  transform: scale(0.93);
+}

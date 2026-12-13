@@ -1,10 +1,13 @@
 /**
- * Route selector (spec §6). A segmented control of the group's options, shown on
- * the group's decision step (and later in Settings). Switching away from a
- * route that already has completed steps asks for confirmation first, and the
- * dialog also surfaces the conflicts tagged on the relevant steps.
+ * Route selector (spec §6, mockup-d-dialogs). A segmented radiogroup of the
+ * group's options, shown on the group's decision step, in Settings and on the
+ * Endings page. Arrow keys move between options (radiogroup contract), a
+ * "Not chosen" option (mockup-d-settings / mockup-d-endings) reverts the group,
+ * and switching away from an already-selected option asks for confirmation —
+ * listing the completed steps that hide when you switch, plus the conflicts
+ * tagged on the relevant steps.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { ConfirmDialog } from "./ConfirmDialog";
 import type { Conflict, Step } from "../lib/model";
@@ -14,11 +17,15 @@ interface RouteSelectorProps {
   groupId: string;
   /** Heading above the control; defaults to the group label. */
   heading?: string;
+  /** Offer a "Not chosen" option that reverts the group (Settings, Endings). */
+  allowNone?: boolean;
 }
 
 interface PendingSwitch {
   groupId: string;
   optionId: string;
+  /** label of the option currently in effect */
+  fromLabel: string | undefined;
   /** completed steps on the previously selected option */
   completed: Step[];
   /** conflicts tagged on steps of either relevant option */
@@ -38,10 +45,11 @@ function conflictsOnOption(groupId: string, optionId: string, otherId: string | 
     .filter((c): c is Conflict => !!c);
 }
 
-export function RouteSelector({ groupId, heading }: RouteSelectorProps) {
+export function RouteSelector({ groupId, heading, allowNone = false }: RouteSelectorProps) {
   const store = useStore();
   const progress = useProgress();
   const [pending, setPending] = useState<PendingSwitch | null>(null);
+  const radioRef = useRef<HTMLDivElement>(null);
   const group = status.idx.routeGroupById.get(groupId);
   const current = status.effectiveRoute(groupId, progress);
 
@@ -51,11 +59,19 @@ export function RouteSelector({ groupId, heading }: RouteSelectorProps) {
     if (!group || optionId === current) return;
     const completed = status.routeSwitchConflicts(groupId, optionId, progress);
     const conflicts = conflictsOnOption(groupId, optionId, current);
-    if (completed.length === 0) {
+    // First-time choice: apply directly. Switching away from an option that
+    // is already in effect confirms first (mockup-d-settings).
+    if (current === undefined) {
       store.setRoute(groupId, optionId);
       return;
     }
-    setPending({ groupId, optionId, completed, conflicts });
+    setPending({
+      groupId,
+      optionId,
+      fromLabel: options.find((o) => o.id === current)?.label,
+      completed,
+      conflicts,
+    });
   };
 
   const pendingOptionLabel = useMemo(
@@ -63,14 +79,58 @@ export function RouteSelector({ groupId, heading }: RouteSelectorProps) {
     [pending, group],
   );
 
+  /** Arrow keys switch options (radiogroup contract, mockup-d-dialogs). */
+  const onRadioKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowDown" && e.key !== "ArrowLeft" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const container = radioRef.current;
+    if (!container) return;
+    const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+    if (buttons.length === 0) return;
+    const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+    const next = buttons[(i + dir + buttons.length) % buttons.length];
+    if (!next) return;
+    next.focus();
+    next.click();
+  };
+
   if (!group) return null;
+
+  const noneSelected = current === undefined;
+  const optionStyle = (selected: boolean) =>
+    selected
+      ? {
+          background: "color-mix(in oklab, var(--ember) 26%, transparent)",
+          border: "1px solid var(--ember)",
+          color: "var(--ink)",
+        }
+      : { background: "transparent", border: "1px solid var(--edge)", color: "var(--muted)" };
 
   return (
     <div className="mt-2 rounded-lg border border-edge bg-paper2/60 p-3">
       <p className="text-xs font-semibold uppercase tracking-wider text-faint">
         {heading ?? group.label}
       </p>
-      <div role="radiogroup" aria-label={group.label} className="mt-2 flex flex-wrap gap-2">
+      <div
+        ref={radioRef}
+        role="radiogroup"
+        aria-label={group.label}
+        className="mt-2 flex flex-wrap gap-2"
+        onKeyDown={onRadioKeyDown}
+      >
+        {allowNone && (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={noneSelected}
+            className="tap rounded-lg px-3 text-sm font-medium italic"
+            style={optionStyle(noneSelected)}
+            onClick={() => store.clearRoute(groupId)}
+          >
+            Not chosen
+          </button>
+        )}
         {options.map((option) => {
           const selected = option.id === current;
           return (
@@ -80,15 +140,7 @@ export function RouteSelector({ groupId, heading }: RouteSelectorProps) {
               role="radio"
               aria-checked={selected}
               className="tap rounded-lg px-3 text-sm font-medium"
-              style={
-                selected
-                  ? {
-                      background: "color-mix(in oklab, var(--ember) 26%, transparent)",
-                      border: "1px solid var(--ember)",
-                      color: "var(--ink)",
-                    }
-                  : { background: "transparent", border: "1px solid var(--edge)", color: "var(--muted)" }
-              }
+              style={optionStyle(selected)}
               onClick={() => pick(option.id)}
             >
               {option.label}
@@ -102,20 +154,32 @@ export function RouteSelector({ groupId, heading }: RouteSelectorProps) {
 
       <ConfirmDialog
         open={!!pending}
-        title={`Switch to “${pendingOptionLabel}”?`}
-        tone="danger"
-        confirmLabel="Switch route"
-        cancelLabel="Keep current route"
+        title={`Switch ${group.label}?`}
+        confirmLabel={`Switch to “${pendingOptionLabel}”`}
+        cancelLabel={pending?.fromLabel ? `Keep ${pending.fromLabel}` : "Keep current route"}
         onCancel={() => setPending(null)}
         onConfirm={() => {
           if (pending) store.setRoute(pending.groupId, pending.optionId);
           setPending(null);
         }}
       >
-        <p>You already completed steps on the other route:</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          {pending?.completed.map((s) => <li key={s.id}>{s.text}</li>)}
-        </ul>
+        {pending && pending.completed.length > 0 ? (
+          <>
+            <p>You have completed steps on {pending.fromLabel} that hide when you switch:</p>
+            <ul className="mt-2 space-y-1">
+              {pending.completed.map((s) => (
+                <li key={s.id}>
+                  {s.text}{" "}
+                  <span className="text-faint">
+                    — completed, hides with {pending.fromLabel}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>You already chose a different option for this route. Switch anyway?</p>
+        )}
         {pending?.conflicts.length ? (
           <>
             <p className="mt-3 font-medium">Conflicts for this choice:</p>

@@ -7,6 +7,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { OverallProgress } from "../../components/ProgressBar";
 import { QuestDetail } from "../../components/QuestDetail";
 import { ds3, idx } from "../../lib/model";
 import { status, useProgress } from "../../lib/store";
@@ -79,7 +80,14 @@ function QuestLogPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6">
       <header className="space-y-3">
-        <h1 className="text-xl font-semibold">Quest log</h1>
+        {/* Page head in the mockup's Focus visual language (kicker · rule · note). */}
+        <div>
+          <p className="text-xs uppercase tracking-[0.42em] text-faint">Reference · the ledger</p>
+          <h1 className="mt-1 text-xl font-semibold">Quest log</h1>
+          <p className="mt-1 text-sm italic text-muted">
+            Every quest with its progress and steps, rendered from the data.
+          </p>
+        </div>
         <CharacterChips
           selected={characterFilter}
           onToggle={(cid) =>
@@ -97,6 +105,8 @@ function QuestLogPage() {
             Clear character filter ({characterFilter.length})
           </button>
         )}
+        {/* Journey progress (mockup sidebar) */}
+        <OverallProgress />
       </header>
 
       <div className="grid items-start gap-4 md:grid-cols-[260px_1fr]">
@@ -113,12 +123,15 @@ function QuestLogPage() {
                   {quests.map((quest) => {
                     const counts = status.questProgress(quest.id, progress);
                     const active = quest.id === selectedQuest?.id;
+                    const pct = counts.total
+                      ? Math.round((100 * counts.done) / counts.total)
+                      : 0;
                     return (
                       <li key={quest.id}>
                         <Link
                           to="/quests"
                           search={{ q: quest.id }}
-                          className="tap flex w-full items-center gap-2 rounded-lg px-2 text-left"
+                          className="tap flex w-full flex-col gap-1 rounded-lg px-2 py-1.5 text-left"
                           style={
                             active
                               ? {
@@ -128,9 +141,26 @@ function QuestLogPage() {
                               : { color: "var(--muted)" }
                           }
                         >
-                          <span className="min-w-0 flex-1 truncate text-sm">{quest.title}</span>
-                          <span className="shrink-0 text-xs text-faint tabular-nums">
-                            {counts.done}/{counts.total}
+                          <span className="flex min-w-0 items-baseline gap-2">
+                            <span className="min-w-0 flex-1 truncate text-sm">{quest.title}</span>
+                            {quest.optional && (
+                              <span className="shrink-0 text-xs italic text-gold">optional</span>
+                            )}
+                          </span>
+                          {/* Count + thin inline progress bar (mockup .qmeta). */}
+                          <span className="flex items-center gap-2">
+                            <span className="shrink-0 text-xs tabular-nums">
+                              {counts.done}/{counts.total}
+                            </span>
+                            <span
+                              className="h-0.5 flex-1 overflow-hidden"
+                              style={{ background: "color-mix(in oklab, var(--edge) 40%, transparent)" }}
+                            >
+                              <span
+                                className="block h-full"
+                                style={{ width: `${pct}%`, background: "var(--gold)" }}
+                              />
+                            </span>
                           </span>
                         </Link>
                       </li>

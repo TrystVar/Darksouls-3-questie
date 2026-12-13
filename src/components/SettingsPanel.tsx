@@ -107,7 +107,7 @@ export function SettingsPanel() {
                   Route not chosen yet — its steps stay hidden until you pick one.
                 </p>
               )}
-              <RouteSelector groupId={group.id} />
+              <RouteSelector groupId={group.id} allowNone />
             </div>
           );
         })}
@@ -152,7 +152,7 @@ export function SettingsPanel() {
             }}
             onClick={() => setConfirmReset(true)}
           >
-            Reset all progress…
+            Reset progress…
           </button>
         </div>
         {message && (
@@ -162,22 +162,42 @@ export function SettingsPanel() {
         )}
       </Section>
 
+      <Section title="Sources and unverified details">
+        <p className="text-sm text-muted">
+          The quest data is compiled from the sources below. Steps the sources disagree on carry an
+          “Unverified detail” badge.
+        </p>
+        <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-faint">Sources</p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm text-muted">
+          {ds3.meta.sources.map((source) => (
+            <li key={source}>{source}</li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-faint">Notes</p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm italic text-muted">
+          {ds3.meta.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      </Section>
+
       <ConfirmDialog
         open={confirmReset}
-        title="Reset all progress?"
+        title="Reset ALL progress?"
         tone="danger"
-        confirmLabel="Reset everything"
+        confirmLabel="Reset progress"
         cancelLabel="Keep my progress"
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {
-          store.reset();
+          store.resetProgress();
           setConfirmReset(false);
           setMessage("Progress reset.");
         }}
       >
         <p>
-          This clears {doneCount} completed {doneCount === 1 ? "step" : "steps"}, all counters, your
-          route choices and settings in this browser. Export first if you want to keep a backup.
+          Every tick and counter will be cleared — {doneCount} completed{" "}
+          {doneCount === 1 ? "step" : "steps"}. Your route choices and settings are kept. This
+          cannot be undone — export first if you want a backup.
         </p>
       </ConfirmDialog>
     </div>

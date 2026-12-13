@@ -102,9 +102,8 @@ describe.skipIf(!existsSync(genPath))("app routes (SSR through the real router)"
     assert.ok(html.includes("Ending choice"));
   });
 
-  test("conflicts page renders the legend and all conflicts", async () => {
+  test("conflicts page renders severity groups and all conflicts", async () => {
     const html = await renderApp("/conflicts");
-    assert.ok(html.includes("Legend"));
     assert.ok(html.includes("Never heal Dark Sigils"));
     for (const [sev] of Object.entries(ds3.meta.severities)) {
       assert.ok(html.includes(sev));
@@ -118,7 +117,7 @@ describe.skipIf(!existsSync(genPath))("app routes (SSR through the real router)"
     for (const group of ds3.route_groups) {
       assert.ok(html.includes(group.label));
     }
-    assert.ok(html.includes("Reset all progress"));
+    assert.ok(html.includes("Reset progress"));
   });
 
   test("unknown quest id 404s (notFound)", async () => {

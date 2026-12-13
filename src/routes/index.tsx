@@ -199,6 +199,8 @@ function FocusMode() {
           <ViewToggle />
         </div>
         <FilterBar />
+        {/* Journey progress (mockup-d-focus sidebar) */}
+        <OverallProgress />
       </header>
       <FocusView />
     </div>

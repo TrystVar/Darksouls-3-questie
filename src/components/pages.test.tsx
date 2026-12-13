@@ -97,19 +97,42 @@ test("Ending D explains it is unavailable with Anri Route 2 (acceptance #5)", ()
   store.reset();
 });
 
-test("Conflicts index shows the legend, all conflicts and referencing steps", () => {
+test("Ending checklist defers main-path steps to the timeline and toggles rows (mockup-d-endings)", () => {
+  store.reset();
+  store.setRoute("anri_routes", "anri_route_1");
+  store.setRoute("ending_choice", "ending_d");
+  const endingD = idx.endingById.get("ending_d")!;
+  const html = text(wrap(<EndingCard ending={endingD} onGoTo={() => {}} />));
+  assert.ok(/plus \d+ main-path step/.test(html));
+  assert.ok(html.includes("tracked on the timeline"));
+  assert.ok(html.includes('role="checkbox"')); // rows toggle completion in place
+  store.reset();
+});
+
+test("Ending D notes Anri's route when it is not chosen (mockup-d-endings)", () => {
+  store.reset();
+  store.setRoute("ending_choice", "ending_d");
+  const endingD = idx.endingById.get("ending_d")!;
+  const html = text(wrap(<EndingCard ending={endingD} onGoTo={() => {}} />));
+  assert.ok(html.includes("Route not chosen yet"));
+  assert.ok(html.includes("Anri"));
+  store.reset();
+});
+
+test("Conflicts index shows severity groups, counts, and collapsible entries", () => {
   store.reset();
   const html = text(
     wrap(<ConflictsIndex onGoToStep={() => {}} onGoToQuest={() => {}} />),
   );
-  assert.ok(html.includes("Legend"));
+  // Severity descriptions live inline in the group headers (mockup .lgd).
   for (const [sev, description] of Object.entries(ds3.meta.severities)) {
     assert.ok(html.includes(sev));
     assert.ok(html.includes(description));
   }
-  assert.ok(html.includes("Never heal Dark Sigils")); // conflict title
-  assert.ok(html.includes("Referenced by steps"));
+  assert.ok(html.includes("Never heal Dark Sigils")); // conflict title in the collapsed row
+  assert.ok(!html.includes("Referenced by steps")); // detail hidden until expanded
   assert.ok(html.includes(`${ds3.conflicts.length} of ${ds3.conflicts.length} conflicts`));
+  assert.ok(html.includes("aria-expanded")); // per-entry disclosure
 });
 
 test("Settings panel exposes every setting, all route groups and data actions", () => {
@@ -122,8 +145,10 @@ test("Settings panel exposes every setting, all route groups and data actions", 
   assert.ok(html.includes("Route not chosen yet"));
   assert.ok(html.includes("Export progress"));
   assert.ok(html.includes("Import progress"));
-  assert.ok(html.includes("Reset all progress"));
+  assert.ok(html.includes("Reset progress"));
   assert.ok(html.includes("saved in this browser only"));
+  assert.ok(html.includes("Not chosen")); // mockup: routes can be reverted
+  assert.ok(html.includes("Sources")); // mockup: sources panel on Settings
 });
 
 test("Settings route groups let you switch defaults (Heysel acceptance #7)", () => {

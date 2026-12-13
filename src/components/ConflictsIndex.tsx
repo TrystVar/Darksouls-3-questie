@@ -33,9 +33,11 @@ function matchesQuery(c: Conflict, q: string): boolean {
 
 function ConflictEntry({
   conflict,
+  open,
+  onToggle,
   onGoToStep,
   onGoToQuest,
-}: { conflict: Conflict } & ConflictsIndexProps) {
+}: { conflict: Conflict; open: boolean; onToggle: () => void } & ConflictsIndexProps) {
   const referencingSteps = useMemo(
     () =>
       ds3.steps
@@ -46,75 +48,98 @@ function ConflictEntry({
 
   return (
     <li className="card p-3.5">
+      {/* Collapsed row (mockup .citem): severity chip + title, chevron expands
+          the description, resolution, affected quests and referencing steps. */}
       <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-        <span className={`chip chip-${conflict.severity}`}>
-          <span aria-hidden="true">{severityGlyph(conflict.severity)}</span> {conflict.severity}
-        </span>
-        {conflict.title}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`conflict-entry-${conflict.id}`}
+          onClick={onToggle}
+          className="tap -ml-2 flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left"
+        >
+          <span
+            aria-hidden="true"
+            className="text-xs transition-transform"
+            style={{ transform: open ? "rotate(90deg)" : "none", color: "var(--faint)" }}
+          >
+            ▸
+          </span>
+          <span className={`chip chip-${conflict.severity}`}>
+            <span aria-hidden="true">{severityGlyph(conflict.severity)}</span> {conflict.severity}
+          </span>
+          <span className="min-w-0 flex-1">{conflict.title}</span>
+        </button>
       </h3>
-      <p className="mt-1.5 text-sm">{conflict.description}</p>
-      <p className="mt-1.5 text-sm">
-        <span className="font-medium">Resolution:</span> {conflict.resolution}
-      </p>
+      {open && (
+        <div id={`conflict-entry-${conflict.id}`} className="rise">
+          <p className="mt-1.5 text-sm">{conflict.description}</p>
+          <p className="mt-1.5 text-sm">
+            <span className="font-medium">Resolution:</span> {conflict.resolution}
+          </p>
 
-      {conflict.affects.length > 0 && (
-        <div className="mt-2 text-xs">
-          <span className="font-semibold uppercase tracking-wider text-faint">Affects</span>
-          <ul className="mt-1 flex flex-wrap gap-1.5">
-            {conflict.affects.map((qid) => {
-              const quest = idx.questById.get(qid);
-              return (
-                <li key={qid}>
-                  {quest ? (
+          {conflict.affects.length > 0 && (
+            <div className="mt-2 text-xs">
+              <span className="font-semibold uppercase tracking-wider text-faint">Affects</span>
+              <ul className="mt-1 flex flex-wrap gap-1.5">
+                {conflict.affects.map((qid) => {
+                  const quest = idx.questById.get(qid);
+                  return (
+                    <li key={qid}>
+                      {quest ? (
+                        <button
+                          type="button"
+                          className="tap rounded-lg border border-edge px-2.5 text-muted"
+                          onClick={() => onGoToQuest(quest)}
+                        >
+                          {quest.title}
+                        </button>
+                      ) : (
+                        <span className="text-faint">{qid}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {referencingSteps.length > 0 && (
+            <div className="mt-2 text-xs">
+              <span className="font-semibold uppercase tracking-wider text-faint">
+                Referenced by steps
+              </span>
+              <ul className="mt-1 space-y-0.5">
+                {referencingSteps.map((s) => (
+                  <li key={s.id}>
                     <button
                       type="button"
-                      className="tap rounded-lg border border-edge px-2.5 text-muted"
-                      onClick={() => onGoToQuest(quest)}
+                      className="tap flex w-full items-center gap-2 rounded-lg px-1 text-left text-muted"
+                      onClick={() => onGoToStep(s)}
                     >
-                      {quest.title}
+                      <span
+                        aria-hidden="true"
+                        style={{ color: `var(--sev-${conflict.severity})` }}
+                      >
+                        {severityGlyph(conflict.severity)}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{stepName(s)}</span>
+                      <span className="shrink-0 text-faint">
+                        {idx.chapterById.get(s.chapter)?.name}
+                      </span>
                     </button>
-                  ) : (
-                    <span className="text-faint">{qid}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
-      {referencingSteps.length > 0 && (
-        <div className="mt-2 text-xs">
-          <span className="font-semibold uppercase tracking-wider text-faint">Referenced by steps</span>
-          <ul className="mt-1 space-y-0.5">
-            {referencingSteps.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  className="tap flex w-full items-center gap-2 rounded-lg px-1 text-left text-muted"
-                  onClick={() => onGoToStep(s)}
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{ color: `var(--sev-${conflict.severity})` }}
-                  >
-                    {severityGlyph(conflict.severity)}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate">{stepName(s)}</span>
-                  <span className="shrink-0 text-faint">
-                    {idx.chapterById.get(s.chapter)?.name}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {conflict.confidence && (
+            <p className="mt-1.5 text-xs text-faint">
+              Unverified detail (confidence: {conflict.confidence}).
+            </p>
+          )}
         </div>
-      )}
-
-      {conflict.confidence && (
-        <p className="mt-1.5 text-xs text-faint">
-          Unverified detail (confidence: {conflict.confidence}).
-        </p>
       )}
     </li>
   );
@@ -122,11 +147,14 @@ function ConflictEntry({
 
 export function ConflictsIndex({ onGoToStep, onGoToQuest }: ConflictsIndexProps) {
   const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return q ? ds3.conflicts.filter((c) => matchesQuery(c, q)) : ds3.conflicts;
   }, [query]);
+
+  const searching = query.trim().length > 0;
 
   const groups = useMemo(() => {
     const known = SEVERITY_ORDER.filter((sev) => filtered.some((c) => c.severity === sev));
@@ -138,20 +166,6 @@ export function ConflictsIndex({ onGoToStep, onGoToQuest }: ConflictsIndexProps)
 
   return (
     <div className="space-y-5">
-      <section aria-label="Severity legend" className="card p-3.5">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-faint">Legend</h2>
-        <ul className="mt-2 space-y-1.5">
-          {Object.entries(ds3.meta.severities).map(([sev, description]) => (
-            <li key={sev} className="flex items-start gap-2 text-sm">
-              <span className={`chip chip-${sev}`}>
-                <span aria-hidden="true">{severityGlyph(sev)}</span> {sev}
-              </span>
-              <span className="text-muted">{description}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <div>
         <label htmlFor="conflict-search" className="text-sm font-medium">
           Search conflicts
@@ -172,14 +186,23 @@ export function ConflictsIndex({ onGoToStep, onGoToQuest }: ConflictsIndexProps)
 
       {groups.map(({ severity, conflicts }) => (
         <section key={severity} aria-labelledby={`severity-${severity}-heading`}>
+          {/* Severity header with its count (mockup .lgd): the count shows
+              "n shown" while a search is active. */}
           <h2 id={`severity-${severity}-heading`} className="text-sm font-semibold uppercase tracking-wider text-gold">
-            {severity}
+            {severity}{" "}
+            <span className="ml-1 font-normal text-faint tabular-nums">
+              {conflicts.length}
+              {searching ? " shown" : ""}
+            </span>
           </h2>
+          <p className="mt-0.5 text-xs text-faint">{ds3.meta.severities[severity]}</p>
           <ul className="mt-2 space-y-2.5">
             {conflicts.map((c) => (
               <ConflictEntry
                 key={c.id}
                 conflict={c}
+                open={openId === c.id}
+                onToggle={() => setOpenId(openId === c.id ? null : c.id)}
                 onGoToStep={onGoToStep}
                 onGoToQuest={onGoToQuest}
               />

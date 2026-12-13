@@ -36,10 +36,10 @@ export function useStepActions(): StepActionsApi {
   return api;
 }
 
-function describeStep(step: Step): string {
-  const before = step.deadline ? status.idx.stepById.get(step.deadline.before) : undefined;
-  const where = before ? ` — do before “${before?.text ?? before?.id}”` : "";
-  return `${step.text}${where}${step.deadline ? `: ${step.deadline.reason}` : ""}`;
+/** Short label for the step being completed (mirrors StepCard.stepName). */
+function shortName(step: Step): string {
+  if (step.boss?.name) return step.boss.name;
+  return step.text.length > 48 ? `${step.text.slice(0, 45)}…` : step.text;
 }
 
 export function StepActionsProvider({ children }: { children: ReactNode }) {
@@ -76,10 +76,9 @@ export function StepActionsProvider({ children }: { children: ReactNode }) {
       {children}
       <ConfirmDialog
         open={!!pending && !!pendingStep}
-        title="Complete this step?"
-        tone="danger"
+        title="Completing this may lock you out of…"
         confirmLabel="Complete anyway"
-        cancelLabel="Go back"
+        cancelLabel="Cancel"
         onCancel={() => setPending(null)}
         onConfirm={() => {
           if (pending) store.setDone(pending.stepId, true);
@@ -89,10 +88,23 @@ export function StepActionsProvider({ children }: { children: ReactNode }) {
         {pendingStep && (
           <>
             <p>
-              Completing <strong>“{pendingStep.text}”</strong> may lock you out of:
+              <strong>{shortName(pendingStep)}</strong> — {pending?.affected.length}{" "}
+              {pending?.affected.length === 1 ? "step ends" : "steps end"} when it is completed:
             </p>
-            <ul className="mt-2 list-disc space-y-2 pl-5">
-              {pending?.affected.map((s) => <li key={s.id}>{describeStep(s)}</li>)}
+            <ul className="mt-2 space-y-2">
+              {pending?.affected.map((s) => (
+                <li key={s.id} className="flex items-start gap-2">
+                  <span aria-hidden="true" style={{ color: "var(--sev-missable)" }}>
+                    ⌛
+                  </span>
+                  <span>
+                    {s.text}
+                    {s.deadline?.reason && (
+                      <small className="block italic text-faint">{s.deadline.reason}</small>
+                    )}
+                  </span>
+                </li>
+              ))}
             </ul>
           </>
         )}

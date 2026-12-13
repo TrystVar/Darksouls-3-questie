@@ -102,6 +102,24 @@ test("RouteSelector renders one radio per option", () => {
   assert.equal((html.match(/role="radio"/g) ?? []).length, 2);
 });
 
+test("RouteSelector with allowNone offers a Not chosen option (mockup-d-settings)", () => {
+  store.reset();
+  store.setRoute("anri_routes", "anri_route_1");
+  const html = wrap(<RouteSelector groupId="anri_routes" allowNone />);
+  assert.equal((html.match(/role="radio"/g) ?? []).length, 3);
+  assert.ok(html.includes("Not chosen"));
+  store.clearRoute("anri_routes");
+  store.reset();
+});
+
+test("FocusView reveals fresh paths on a first visit (mockup-d-focus)", () => {
+  progressToSettlement(); // several paths open at once in the Settlement, none seen yet
+  const html = text(wrap(<FocusView />));
+  assert.ok(/new paths revealed/.test(html));
+  assert.ok(html.includes("new")); // per-pill "new" tag
+  store.reset();
+});
+
 test("FocusView shows the first available objective as the hero on a fresh load", () => {
   store.reset();
   const html = text(wrap(<FocusView />));
