@@ -1,0 +1,3807 @@
+{
+  "meta": {
+    "title": "Dark Souls III - Side Quest Timeline",
+    "version": "1.0.0",
+    "scope": "Base game NPC quests, bosses on the main path, endings, and both DLCs (Ashes of Ariandel, The Ringed City).",
+    "how_to_render": [
+      "Sort steps by 'order' for the player's timeline; group by 'chapter' (areas are in 'chapters' order).",
+      "A step is available once every id in 'requires' is completed. Show all available incomplete steps as the current objectives (WoW-style).",
+      "Steps with 'route' only appear after the matching route is chosen (see 'route_groups').",
+      "Show a banner for steps with 'deadline' or 'conflicts' (look up ids in 'conflicts').",
+      "Steps with 'optional': true can be hidden behind a toggle. 'confidence' of 'medium' or 'low' marks details I could not fully verify."
+    ],
+    "step_types": [
+      "reach",
+      "talk",
+      "collect",
+      "give",
+      "buy",
+      "use",
+      "kill",
+      "boss",
+      "summon",
+      "choice",
+      "reload",
+      "checkpoint",
+      "reward",
+      "info",
+      "ending"
+    ],
+    "severities": {
+      "fatal": "Permanently breaks a quest or ending.",
+      "missable": "Becomes unavailable if a deadline is passed.",
+      "exclusive": "Choosing one path locks the other.",
+      "warning": "Be careful; not permanently breaking or sources disagree."
+    },
+    "sources": [
+      "Fextralife Dark Souls 3 wiki (Side quests)",
+      "TheGamer Anri of Astora walkthrough",
+      "quacksouls ds3 walkthrough (DLC and wrap-up)",
+      "assorted community walkthroughs"
+    ],
+    "notes": [
+      "Some area-access details (Untended Graves unlock, early scroll locations, Orbeck/Heysel/Karla exact locations) were not verified; those steps carry 'confidence' flags.",
+      "The conflict 'greirat_siegward_patches' reflects disagreement between sources."
+    ]
+  },
+  "chapters": [
+    {
+      "id": "cemetery_of_ash",
+      "order": 1,
+      "name": "Cemetery of Ash",
+      "kind": "main",
+      "note": "Start of the game."
+    },
+    {
+      "id": "firelink_shrine",
+      "order": 2,
+      "name": "Firelink Shrine",
+      "kind": "main",
+      "note": "Hub area reached after Iudex Gundyr."
+    },
+    {
+      "id": "high_wall_of_lothric",
+      "order": 3,
+      "name": "High Wall of Lothric",
+      "kind": "main",
+      "note": "Enter from Firelink Shrine."
+    },
+    {
+      "id": "undead_settlement",
+      "order": 4,
+      "name": "Undead Settlement",
+      "kind": "main",
+      "note": "Beyond the High Wall after Vordt."
+    },
+    {
+      "id": "road_of_sacrifices",
+      "order": 5,
+      "name": "Road of Sacrifices",
+      "kind": "main",
+      "note": "Reached from the Undead Settlement."
+    },
+    {
+      "id": "cathedral_of_the_deep",
+      "order": 6,
+      "name": "Cathedral of the Deep",
+      "kind": "main",
+      "note": "Reached from the Road of Sacrifices."
+    },
+    {
+      "id": "farron_keep",
+      "order": 7,
+      "name": "Farron Keep",
+      "kind": "main",
+      "note": "Swamp area reached from the Road of Sacrifices."
+    },
+    {
+      "id": "catacombs_smouldering_lake",
+      "order": 8,
+      "name": "Catacombs of Carthus / Smouldering Lake",
+      "kind": "main",
+      "note": "Beyond the Abyss Watchers."
+    },
+    {
+      "id": "irithyll_of_the_boreal_valley",
+      "order": 9,
+      "name": "Irithyll of the Boreal Valley",
+      "kind": "main",
+      "note": "Beyond the Catacombs of Carthus."
+    },
+    {
+      "id": "irithyll_dungeon_profaned_capital",
+      "order": 10,
+      "name": "Irithyll Dungeon / Profaned Capital",
+      "kind": "main",
+      "note": "Below Irithyll, after the Pontiff."
+    },
+    {
+      "id": "anor_londo",
+      "order": 11,
+      "name": "Anor Londo",
+      "kind": "main",
+      "note": "Beyond the Pontiff."
+    },
+    {
+      "id": "lothric_castle_grand_archives",
+      "order": 12,
+      "name": "High Wall return, Lothric Castle and Grand Archives",
+      "kind": "main",
+      "note": "After Yhorm and Aldrich, via the Dancer."
+    },
+    {
+      "id": "archdragon_peak",
+      "order": 13,
+      "name": "Archdragon Peak",
+      "kind": "optional",
+      "note": "Reached by the meditation gesture next to the Dragon Torso Stone."
+    },
+    {
+      "id": "untended_graves",
+      "order": 14,
+      "name": "Untended Graves",
+      "kind": "optional",
+      "note": "Unlocked from the Cemetery of Ash late in the game."
+    },
+    {
+      "id": "ashes_of_ariandel",
+      "order": 15,
+      "name": "Ashes of Ariandel (DLC)",
+      "kind": "dlc",
+      "note": "Accessed from the Cleansing Chapel bonfire."
+    },
+    {
+      "id": "the_dreg_heap",
+      "order": 16,
+      "name": "The Dreg Heap (DLC)",
+      "kind": "dlc",
+      "note": "Access after Friede, or after the four Lords of Cinder."
+    },
+    {
+      "id": "the_ringed_city",
+      "order": 17,
+      "name": "The Ringed City (DLC)",
+      "kind": "dlc",
+      "note": "Beyond the Demon Prince."
+    },
+    {
+      "id": "final_wrap_up",
+      "order": 18,
+      "name": "Final Wrap-up in Firelink",
+      "kind": "main",
+      "note": "Finish remaining quests before the final boss."
+    },
+    {
+      "id": "kiln_of_the_first_flame",
+      "order": 19,
+      "name": "Kiln of the First Flame",
+      "kind": "main",
+      "note": "Final area."
+    }
+  ],
+  "characters": [
+    {
+      "id": "hawkwood",
+      "name": "Hawkwood the Deserter",
+      "quests": [
+        "hawkwood"
+      ]
+    },
+    {
+      "id": "greirat",
+      "name": "Greirat of the Undead Settlement",
+      "quests": [
+        "greirat"
+      ]
+    },
+    {
+      "id": "leonhard",
+      "name": "Ringfinger Leonhard",
+      "quests": [
+        "leonhard"
+      ]
+    },
+    {
+      "id": "yoel",
+      "name": "Yoel of Londor",
+      "quests": [
+        "yoel_yuria"
+      ]
+    },
+    {
+      "id": "yuria",
+      "name": "Yuria of Londor",
+      "quests": [
+        "yoel_yuria",
+        "anri_horace"
+      ]
+    },
+    {
+      "id": "anri",
+      "name": "Anri of Astora",
+      "quests": [
+        "anri_horace"
+      ]
+    },
+    {
+      "id": "horace",
+      "name": "Horace the Hushed",
+      "quests": [
+        "anri_horace"
+      ]
+    },
+    {
+      "id": "siegward",
+      "name": "Siegward of Catarina",
+      "quests": [
+        "siegward"
+      ]
+    },
+    {
+      "id": "patches",
+      "name": "Unbreakable Patches",
+      "quests": [
+        "patches",
+        "dlc_patches"
+      ]
+    },
+    {
+      "id": "cornyx",
+      "name": "Cornyx of the Great Swamp",
+      "quests": [
+        "cornyx"
+      ]
+    },
+    {
+      "id": "irina",
+      "name": "Irina of Carim",
+      "quests": [
+        "irina_eygon"
+      ]
+    },
+    {
+      "id": "eygon",
+      "name": "Eygon of Carim",
+      "quests": [
+        "irina_eygon"
+      ]
+    },
+    {
+      "id": "karla",
+      "name": "Karla",
+      "quests": [
+        "karla"
+      ]
+    },
+    {
+      "id": "orbeck",
+      "name": "Orbeck of Vinheim",
+      "quests": [
+        "orbeck"
+      ]
+    },
+    {
+      "id": "sirris",
+      "name": "Sirris of the Sunless Realms",
+      "quests": [
+        "sirris"
+      ]
+    },
+    {
+      "id": "heysel",
+      "name": "Yellowfinger Heysel",
+      "quests": [
+        "heysel"
+      ]
+    },
+    {
+      "id": "fire_keeper",
+      "name": "The Fire Keeper",
+      "quests": [
+        "fire_keeper"
+      ]
+    },
+    {
+      "id": "gael",
+      "name": "Slave Knight Gael",
+      "quests": [
+        "dlc_gael"
+      ]
+    },
+    {
+      "id": "corvian_settler",
+      "name": "Forlorn Corvian Settler",
+      "quests": [
+        "dlc_corvian_settler"
+      ]
+    },
+    {
+      "id": "lapp",
+      "name": "Amnesiac Lapp",
+      "quests": [
+        "dlc_lapp"
+      ]
+    },
+    {
+      "id": "shira",
+      "name": "Shira, Knight of Filianore",
+      "quests": [
+        "dlc_shira"
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "main_path",
+      "title": "Main path and bosses",
+      "category": "main",
+      "summary": "Backbone of the timeline: areas and bosses in recommended order.",
+      "characters": [],
+      "optional": false,
+      "first_chapter": "cemetery_of_ash",
+      "step_ids": [
+        "reach.cemetery_of_ash",
+        "boss.iudex_gundyr",
+        "reach.firelink_shrine",
+        "reach.high_wall",
+        "reach.tower_on_the_wall",
+        "boss.vordt",
+        "reach.undead_settlement",
+        "boss.curse_rotted_greatwood",
+        "reach.road_of_sacrifices",
+        "boss.crystal_sage",
+        "reach.cathedral",
+        "boss.deacons",
+        "reach.farron_keep",
+        "checkpoint.before_watchers",
+        "boss.abyss_watchers",
+        "reach.catacombs",
+        "reach.smouldering_lake",
+        "boss.old_demon_king",
+        "boss.wolnir",
+        "reach.irithyll",
+        "boss.pontiff",
+        "reach.irithyll_dungeon",
+        "boss.yhorm",
+        "reach.anor_londo",
+        "boss.aldrich",
+        "reach.dancer",
+        "boss.dancer",
+        "reach.lothric_castle",
+        "boss.dragonslayer_armour",
+        "boss.oceiros",
+        "boss.twin_princes",
+        "reach.archdragon_peak",
+        "boss.ancient_wyvern",
+        "boss.hawkwood",
+        "boss.nameless_king",
+        "reach.untended_graves",
+        "boss.champion_gundyr",
+        "reach.snowfield",
+        "boss.gravetender",
+        "boss.friede",
+        "reach.dreg_heap",
+        "boss.demon_prince",
+        "reach.ringed_city",
+        "reach.ringed_inner_wall",
+        "reach.ringed_streets",
+        "reach.shared_grave",
+        "boss.midir",
+        "boss.halflight",
+        "boss.gael",
+        "checkpoint.wrap_up",
+        "reach.kiln",
+        "boss.soul_of_cinder",
+        "choice.ending",
+        "ending.a",
+        "ending.b",
+        "ending.c",
+        "ending.d"
+      ],
+      "conflicts": [
+        "anri_routes",
+        "cuculus_alive",
+        "greirat_dungeon",
+        "hawkwood_stones",
+        "siegward_kitchen",
+        "sigil_healing"
+      ]
+    },
+    {
+      "id": "hawkwood",
+      "title": "Hawkwood's Dragon Stones",
+      "category": "npc",
+      "summary": "Collect four dragon stones and fight Hawkwood.",
+      "characters": [
+        "hawkwood"
+      ],
+      "optional": false,
+      "first_chapter": "firelink_shrine",
+      "step_ids": [
+        "hawkwood.01",
+        "hawkwood.02",
+        "hawkwood.03",
+        "hawkwood.04",
+        "hawkwood.05",
+        "hawkwood.06",
+        "hawkwood.07",
+        "hawkwood.08",
+        "hawkwood.09"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "greirat",
+      "title": "Greirat's Scavenging",
+      "category": "npc",
+      "summary": "Free Greirat, send him scavenging three times, recover his ashes.",
+      "characters": [
+        "greirat"
+      ],
+      "optional": false,
+      "first_chapter": "high_wall_of_lothric",
+      "step_ids": [
+        "greirat.01",
+        "greirat.02",
+        "greirat.03",
+        "greirat.04",
+        "greirat.05",
+        "greirat.06",
+        "greirat.07",
+        "greirat.08",
+        "greirat.09",
+        "greirat.10"
+      ],
+      "conflicts": [
+        "greirat_dungeon",
+        "greirat_siegward_patches",
+        "greirat_third_trip"
+      ]
+    },
+    {
+      "id": "leonhard",
+      "title": "Ringfinger Leonhard",
+      "category": "npc",
+      "summary": "Red Eye Orb, Rosaria's Fingers and the final invasion.",
+      "characters": [
+        "leonhard"
+      ],
+      "optional": false,
+      "first_chapter": "high_wall_of_lothric",
+      "step_ids": [
+        "leonhard.01",
+        "leonhard.02",
+        "leonhard.03",
+        "leonhard.04",
+        "leonhard.05",
+        "leonhard.06",
+        "leonhard.07",
+        "leonhard.08",
+        "leonhard.09",
+        "leonhard.10",
+        "leonhard.11",
+        "leonhard.12"
+      ],
+      "conflicts": [
+        "sirris_rosaria"
+      ]
+    },
+    {
+      "id": "yoel_yuria",
+      "title": "Yoel and Yuria of Londor",
+      "category": "npc",
+      "summary": "Five level-ups, the Tome of Londor and the road to Ending D.",
+      "characters": [
+        "yoel",
+        "yuria"
+      ],
+      "optional": false,
+      "first_chapter": "undead_settlement",
+      "step_ids": [
+        "yoel_yuria.01",
+        "yoel_yuria.02",
+        "yoel_yuria.03",
+        "yoel_yuria.04"
+      ],
+      "conflicts": [
+        "irina_tomes",
+        "sigil_healing",
+        "yoel_before_watchers"
+      ]
+    },
+    {
+      "id": "anri_horace",
+      "title": "Anri of Astora and Horace",
+      "category": "npc",
+      "summary": "Two exclusive routes: marry Anri (Ending D) or kill Aldrich together.",
+      "characters": [
+        "anri",
+        "horace",
+        "yuria"
+      ],
+      "optional": false,
+      "first_chapter": "road_of_sacrifices",
+      "step_ids": [
+        "anri_horace.01",
+        "anri_horace.02",
+        "anri_horace.03",
+        "anri_horace.04",
+        "anri_horace.05",
+        "anri_horace.06",
+        "anri_horace.07",
+        "anri_horace.08",
+        "anri_horace.09",
+        "anri_horace.10",
+        "anri_horace.11",
+        "anri_horace.12",
+        "anri_horace.13",
+        "anri_horace.14",
+        "anri_horace.15",
+        "anri_horace.16",
+        "anri_horace.17",
+        "anri_horace.18"
+      ],
+      "conflicts": [
+        "anri_routes",
+        "horace_before_wolnir",
+        "horace_order"
+      ]
+    },
+    {
+      "id": "siegward",
+      "title": "Siegward of Catarina",
+      "category": "npc",
+      "summary": "From the Settlement elevator to Yhorm.",
+      "characters": [
+        "siegward"
+      ],
+      "optional": false,
+      "first_chapter": "undead_settlement",
+      "step_ids": [
+        "siegward.01",
+        "siegward.02",
+        "siegward.03",
+        "siegward.04",
+        "siegward.05",
+        "siegward.06",
+        "siegward.07",
+        "siegward.08",
+        "siegward.09",
+        "siegward.10",
+        "siegward.11",
+        "siegward.12"
+      ],
+      "conflicts": [
+        "greirat_siegward_patches",
+        "siegward_kitchen"
+      ]
+    },
+    {
+      "id": "patches",
+      "title": "Unbreakable Patches",
+      "category": "npc",
+      "summary": "The Cathedral trick and the Firelink tower.",
+      "characters": [
+        "patches"
+      ],
+      "optional": false,
+      "first_chapter": "cathedral_of_the_deep",
+      "step_ids": [
+        "patches.01",
+        "patches.02",
+        "patches.03",
+        "patches.04",
+        "patches.05",
+        "patches.06",
+        "patches.07"
+      ],
+      "conflicts": [
+        "greirat_siegward_patches",
+        "patches_rafters",
+        "sigil_healing"
+      ]
+    },
+    {
+      "id": "cornyx",
+      "title": "Cornyx of the Great Swamp",
+      "category": "npc",
+      "summary": "Rescue, Cuculus, tomes.",
+      "characters": [
+        "cornyx"
+      ],
+      "optional": false,
+      "first_chapter": "undead_settlement",
+      "step_ids": [
+        "cornyx.01",
+        "cornyx.02",
+        "cornyx.03",
+        "cornyx.04",
+        "cornyx.05"
+      ],
+      "conflicts": [
+        "cuculus_alive"
+      ]
+    },
+    {
+      "id": "irina_eygon",
+      "title": "Irina of Carim and Eygon",
+      "category": "npc",
+      "summary": "Rescue Irina and gather the holy tomes.",
+      "characters": [
+        "irina",
+        "eygon"
+      ],
+      "optional": false,
+      "first_chapter": "undead_settlement",
+      "step_ids": [
+        "irina_eygon.01",
+        "irina_eygon.02",
+        "irina_eygon.03",
+        "irina_eygon.04",
+        "irina_eygon.05",
+        "irina_eygon.06",
+        "irina_eygon.07",
+        "irina_eygon.08",
+        "irina_eygon.09",
+        "irina_eygon.10",
+        "irina_eygon.11",
+        "irina_eygon.12"
+      ],
+      "conflicts": [
+        "irina_route",
+        "irina_tomes"
+      ]
+    },
+    {
+      "id": "karla",
+      "title": "Karla",
+      "category": "npc",
+      "summary": "Free Karla and give her the dark tomes.",
+      "characters": [
+        "karla"
+      ],
+      "optional": false,
+      "first_chapter": "irithyll_dungeon_profaned_capital",
+      "step_ids": [
+        "karla.01",
+        "karla.02",
+        "karla.03"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "orbeck",
+      "title": "Orbeck of Vinheim",
+      "category": "npc",
+      "summary": "Scrolls, spells and Orbeck's Ashes.",
+      "characters": [
+        "orbeck"
+      ],
+      "optional": false,
+      "first_chapter": "road_of_sacrifices",
+      "step_ids": [
+        "orbeck.01",
+        "orbeck.02",
+        "orbeck.03",
+        "orbeck.04",
+        "orbeck.05",
+        "orbeck.06"
+      ],
+      "conflicts": [
+        "orbeck_ashes",
+        "orbeck_scroll"
+      ]
+    },
+    {
+      "id": "sirris",
+      "title": "Sirris of the Sunless Realms",
+      "category": "npc",
+      "summary": "Dreamchaser's Ashes to the end of her questline.",
+      "characters": [
+        "sirris"
+      ],
+      "optional": false,
+      "first_chapter": "road_of_sacrifices",
+      "step_ids": [
+        "sirris.01",
+        "sirris.02",
+        "sirris.03",
+        "sirris.04",
+        "sirris.05",
+        "sirris.06",
+        "sirris.07",
+        "sirris.08",
+        "sirris.09",
+        "sirris.10"
+      ],
+      "conflicts": [
+        "sirris_rosaria",
+        "sirris_survive"
+      ]
+    },
+    {
+      "id": "heysel",
+      "title": "Yellowfinger Heysel",
+      "category": "npc",
+      "summary": "Optional red phantom and summon (conflicts with Sirris).",
+      "characters": [
+        "heysel"
+      ],
+      "optional": true,
+      "first_chapter": "farron_keep",
+      "step_ids": [
+        "heysel.01",
+        "heysel.02",
+        "heysel.03",
+        "heysel.04"
+      ],
+      "conflicts": [
+        "heysel_exclusive",
+        "sirris_rosaria"
+      ]
+    },
+    {
+      "id": "fire_keeper",
+      "title": "The Fire Keeper's Eyes",
+      "category": "npc",
+      "summary": "Endings B and C.",
+      "characters": [
+        "fire_keeper"
+      ],
+      "optional": true,
+      "first_chapter": "untended_graves",
+      "step_ids": [
+        "fire_keeper.01",
+        "fire_keeper.02"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "dlc_gael",
+      "title": "Slave Knight Gael (DLC)",
+      "category": "dlc",
+      "summary": "From the Cleansing Chapel to the final boss.",
+      "characters": [
+        "gael"
+      ],
+      "optional": false,
+      "first_chapter": "ashes_of_ariandel",
+      "step_ids": [
+        "dlc_gael.01",
+        "dlc_gael.02",
+        "dlc_gael.03",
+        "dlc_gael.04"
+      ],
+      "conflicts": [
+        "ariandel_first"
+      ]
+    },
+    {
+      "id": "dlc_corvian_settler",
+      "title": "Forlorn Corvian Settler (DLC)",
+      "category": "dlc",
+      "summary": "Two conversations and a Titanite Slab.",
+      "characters": [
+        "corvian_settler"
+      ],
+      "optional": false,
+      "first_chapter": "ashes_of_ariandel",
+      "step_ids": [
+        "dlc_corvian_settler.01",
+        "dlc_corvian_settler.02"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "dlc_lapp",
+      "title": "Amnesiac Lapp (DLC)",
+      "category": "dlc",
+      "summary": "Five meetings across the Dreg Heap and Ringed City.",
+      "characters": [
+        "lapp"
+      ],
+      "optional": false,
+      "first_chapter": "the_dreg_heap",
+      "step_ids": [
+        "dlc_lapp.01",
+        "dlc_lapp.02",
+        "dlc_lapp.03",
+        "dlc_lapp.04",
+        "dlc_lapp.05",
+        "dlc_lapp.06",
+        "dlc_lapp.07"
+      ],
+      "conflicts": [
+        "lapp_alive"
+      ]
+    },
+    {
+      "id": "dlc_shira",
+      "title": "Shira (DLC)",
+      "category": "dlc",
+      "summary": "Kill Midir, defeat Shira, collect her armor.",
+      "characters": [
+        "shira"
+      ],
+      "optional": false,
+      "first_chapter": "the_ringed_city",
+      "step_ids": [
+        "dlc_shira.01",
+        "dlc_shira.02",
+        "dlc_shira.03",
+        "dlc_shira.04",
+        "dlc_shira.05"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "dlc_patches",
+      "title": "Patches in the Ringed City (DLC)",
+      "category": "dlc",
+      "summary": "Summon and reward after Lapp's questline.",
+      "characters": [
+        "patches"
+      ],
+      "optional": true,
+      "first_chapter": "the_ringed_city",
+      "step_ids": [
+        "dlc_patches.01",
+        "dlc_patches.02"
+      ],
+      "conflicts": []
+    }
+  ],
+  "route_groups": [
+    {
+      "id": "anri_routes",
+      "label": "Anri's route",
+      "options": [
+        {
+          "id": "anri_route_1",
+          "label": "Route 1: marry Anri (Ending D)"
+        },
+        {
+          "id": "anri_route_2",
+          "label": "Route 2: kill Aldrich together"
+        }
+      ],
+      "decision_step": "anri_horace.04",
+      "exclusive": true
+    },
+    {
+      "id": "irina_routes",
+      "label": "Irina's route",
+      "options": [
+        {
+          "id": "irina_holy",
+          "label": "Holy route (recommended)"
+        },
+        {
+          "id": "irina_dark",
+          "label": "Dark route (loses Irina)"
+        }
+      ],
+      "decision_step": "irina_eygon.07",
+      "exclusive": true
+    },
+    {
+      "id": "heysel_vs_sirris",
+      "label": "Heysel vs Sirris",
+      "options": [
+        {
+          "id": "heysel",
+          "label": "Do Heysel (cancels Sirris)"
+        },
+        {
+          "id": "sirris",
+          "label": "Do Sirris (skip Heysel)"
+        }
+      ],
+      "decision_step": "heysel.01",
+      "exclusive": true
+    },
+    {
+      "id": "ending_choice",
+      "label": "Ending",
+      "options": [
+        {
+          "id": "ending_a",
+          "label": "Ending A: Link the Fire"
+        },
+        {
+          "id": "ending_b",
+          "label": "Ending B: The End of Fire"
+        },
+        {
+          "id": "ending_c",
+          "label": "Ending C: The End of Fire (alternate)"
+        },
+        {
+          "id": "ending_d",
+          "label": "Ending D: Usurpation of Fire (Lord of Hollows)"
+        }
+      ],
+      "decision_step": "choice.ending",
+      "exclusive": true
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "sigil_healing",
+      "severity": "fatal",
+      "title": "Never heal Dark Sigils",
+      "description": "Letting the Fire Keeper heal your Dark Sigils (e.g. after giving her the Fire Keeper's Soul) locks you out of Yoel/Yuria and Anri's marriage route, so Ending D becomes impossible.",
+      "affects": [
+        "yoel_yuria",
+        "anri_horace",
+        "fire_keeper",
+        "patches"
+      ],
+      "resolution": "Never give the Fire Keeper's Soul to the Fire Keeper if you want Ending D."
+    },
+    {
+      "id": "yoel_before_watchers",
+      "severity": "missable",
+      "title": "Yoel before the Abyss Watchers",
+      "description": "All 5 Yoel level-ups must be done before the Abyss Watchers die, otherwise Yoel dies early, Yuria never appears and Ending D is lost.",
+      "affects": [
+        "yoel_yuria",
+        "anri_horace"
+      ],
+      "resolution": "Finish the 5 level-ups before boss.abyss_watchers."
+    },
+    {
+      "id": "orbeck_scroll",
+      "severity": "missable",
+      "title": "Give Orbeck a scroll before the Abyss Watchers",
+      "description": "If Orbeck has not received at least one scroll before the Abyss Watchers die, he vanishes for the rest of the playthrough.",
+      "affects": [
+        "orbeck"
+      ],
+      "resolution": "Give him any scroll before boss.abyss_watchers."
+    },
+    {
+      "id": "anri_routes",
+      "severity": "exclusive",
+      "title": "Anri Route 1 (marry) vs Route 2 (kill Aldrich together)",
+      "description": "Mutually exclusive. Killing the pilgrim statue in the Church of Yorshka commits you to Route 2. Only Route 1 can lead to Ending D.",
+      "affects": [
+        "anri_horace",
+        "yoel_yuria"
+      ],
+      "resolution": "Choose a route before fighting the Pontiff."
+    },
+    {
+      "id": "horace_before_wolnir",
+      "severity": "missable",
+      "title": "Horace step before High Lord Wolnir (Route 2)",
+      "description": "Anri's Smouldering Lake step must be done before High Lord Wolnir dies, otherwise Route 2 cannot continue.",
+      "affects": [
+        "anri_horace"
+      ],
+      "resolution": "Kill Horace and tell Anri before boss.wolnir."
+    },
+    {
+      "id": "horace_order",
+      "severity": "fatal",
+      "title": "Kill Horace before telling Anri (Route 2)",
+      "description": "If you tell Anri where Horace is before killing him, Anri walks into the hollowed Horace and dies, ending the questline.",
+      "affects": [
+        "anri_horace"
+      ],
+      "resolution": "Kill Horace first, then tell Anri."
+    },
+    {
+      "id": "greirat_dungeon",
+      "severity": "missable",
+      "title": "Greirat dies if you enter Irithyll Dungeon / Profaned Capital too early",
+      "description": "After sending Greirat on his second scavenging trip, do not enter Irithyll Dungeon or the Profaned Capital until a boss (the Pontiff) is dead, or Greirat dies.",
+      "affects": [
+        "greirat",
+        "siegward"
+      ],
+      "resolution": "Defeat boss.pontiff before reaching.irithyll_dungeon."
+    },
+    {
+      "id": "greirat_siegward_patches",
+      "severity": "warning",
+      "title": "Greirat / Siegward / Patches interplay",
+      "description": "Community sources disagree on exact triggers. Safest: free Siegward from the Cathedral well, talk to Siegward in the Irithyll kitchen before the dungeon, and if Patches asks about Greirat do not volunteer his location until after the Pontiff.",
+      "affects": [
+        "greirat",
+        "siegward",
+        "patches"
+      ],
+      "resolution": "Follow the Siegward steps in order and kill the Pontiff before entering the dungeon.",
+      "confidence": "medium"
+    },
+    {
+      "id": "siegward_kitchen",
+      "severity": "missable",
+      "title": "Talk to Siegward in the Irithyll kitchen before the dungeon",
+      "description": "If you skip the kitchen conversation and go into Irithyll Dungeon, Siegward does not appear in his cell and his questline stalls.",
+      "affects": [
+        "siegward"
+      ],
+      "resolution": "Do the kitchen step before reaching.irithyll_dungeon."
+    },
+    {
+      "id": "sirris_rosaria",
+      "severity": "exclusive",
+      "title": "Sirris vs Rosaria's Fingers",
+      "description": "Joining Rosaria's Fingers / offering a Pale Tongue cancels Sirris's questline. Finish Sirris completely (including her end-of-quest items) first. Leonhard can be finished afterwards.",
+      "affects": [
+        "sirris",
+        "leonhard",
+        "heysel"
+      ],
+      "resolution": "Do all Leonhard-Rosaria steps only after Sirris is finished."
+    },
+    {
+      "id": "heysel_exclusive",
+      "severity": "exclusive",
+      "title": "Heysel requires joining Rosaria's Fingers before the Abyss Watchers",
+      "description": "Yellowfinger Heysel's summon sign requires Rosaria's Fingers and must be used before the Abyss Watchers die. This conflicts with finishing Sirris (see sirris_rosaria), so Heysel is optional and flagged as a trade-off.",
+      "affects": [
+        "heysel",
+        "sirris",
+        "leonhard"
+      ],
+      "resolution": "Choose Sirris OR Heysel in a single playthrough."
+    },
+    {
+      "id": "irina_tomes",
+      "severity": "fatal",
+      "title": "Do not give Londor / Deep tomes to Irina",
+      "description": "Giving Irina the Londor or Deep Braille Divine Tomes ruins her questline. Give those two tomes to Karla instead.",
+      "affects": [
+        "irina_eygon",
+        "karla"
+      ],
+      "resolution": "Only the Carim and Lothric tomes go to Irina."
+    },
+    {
+      "id": "irina_route",
+      "severity": "exclusive",
+      "title": "Irina holy route vs dark route",
+      "description": "Holy route (Carim + Lothric) makes Irina a Fire Keeper. Dark route (Londor + Deep) loses her and forces a fight with Eygon.",
+      "affects": [
+        "irina_eygon",
+        "karla"
+      ],
+      "resolution": "Holy route recommended for completion."
+    },
+    {
+      "id": "orbeck_ashes",
+      "severity": "exclusive",
+      "title": "Orbeck's Ashes: Handmaid or Yuria",
+      "description": "Orbeck's Ashes go to either the Shrine Handmaid (his equipment) or Yuria (Morion Blade). You can only choose one.",
+      "affects": [
+        "orbeck",
+        "yoel_yuria"
+      ],
+      "resolution": "Pick one recipient."
+    },
+    {
+      "id": "patches_rafters",
+      "severity": "warning",
+      "title": "Cathedral rafters before Patches spawns",
+      "description": "Reported by players: going through the Cathedral rafters before Patches has spawned may prevent his appearance. Unverified.",
+      "affects": [
+        "patches"
+      ],
+      "resolution": "Meet Patches before dropping down through the rafters.",
+      "confidence": "low"
+    },
+    {
+      "id": "hawkwood_stones",
+      "severity": "warning",
+      "title": "Dragon stones are held by Hawkwood",
+      "description": "Losing to Hawkwood costs you your dragon stones until you defeat him.",
+      "affects": [
+        "hawkwood"
+      ],
+      "resolution": "Carry a Homeward Bone / make a save backup before fighting him."
+    },
+    {
+      "id": "cuculus_alive",
+      "severity": "missable",
+      "title": "Keep Cuculus alive in the Old Demon King fight",
+      "description": "Great Swamp Cuculus must be alive when the Old Demon King dies for Cornyx's reward.",
+      "affects": [
+        "cornyx"
+      ],
+      "resolution": "Summon Cuculus and protect him."
+    },
+    {
+      "id": "ariandel_first",
+      "severity": "missable",
+      "title": "Do Ashes of Ariandel before The Ringed City",
+      "description": "If you explore The Ringed City first, you cannot summon Gael against Friede later.",
+      "affects": [
+        "dlc_gael"
+      ],
+      "resolution": "Complete Ariandel first."
+    },
+    {
+      "id": "lapp_alive",
+      "severity": "fatal",
+      "title": "Keep Lapp alive",
+      "description": "Lapp can be killed. Killing him loses his armor and the Patches summon for Halflight.",
+      "affects": [
+        "dlc_lapp",
+        "dlc_patches"
+      ],
+      "resolution": "Exhaust his dialogue without attacking him."
+    },
+    {
+      "id": "greirat_third_trip",
+      "severity": "warning",
+      "title": "Greirat's third trip kills him",
+      "description": "Sending Greirat out a third time kills him, but it is the only way to obtain Greirat's Ashes (unlocks his items from the Handmaid).",
+      "affects": [
+        "greirat"
+      ],
+      "resolution": "Do it deliberately at Lothric Castle."
+    },
+    {
+      "id": "sirris_survive",
+      "severity": "warning",
+      "title": "Sirris can die to Hodrick",
+      "description": "Holy Knight Hodrick can kill Sirris during her final fight. Approach carefully and keep her alive.",
+      "affects": [
+        "sirris"
+      ],
+      "resolution": "Fight Hodrick cautiously."
+    }
+  ],
+  "steps": [
+    {
+      "id": "reach.cemetery_of_ash",
+      "order": 1,
+      "chapter": "cemetery_of_ash",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Begin in the Cemetery of Ash."
+    },
+    {
+      "id": "boss.iudex_gundyr",
+      "order": 2,
+      "chapter": "cemetery_of_ash",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Iudex Gundyr.",
+      "requires": [
+        "reach.cemetery_of_ash"
+      ],
+      "boss": {
+        "name": "Iudex Gundyr"
+      }
+    },
+    {
+      "id": "reach.firelink_shrine",
+      "order": 3,
+      "chapter": "firelink_shrine",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Reach Firelink Shrine.",
+      "requires": [
+        "boss.iudex_gundyr"
+      ]
+    },
+    {
+      "id": "hawkwood.01",
+      "order": 4,
+      "chapter": "firelink_shrine",
+      "quest": "hawkwood",
+      "type": "talk",
+      "text": "Talk to Hawkwood in Firelink Shrine.",
+      "character": "hawkwood",
+      "requires": [
+        "reach.firelink_shrine"
+      ]
+    },
+    {
+      "id": "hawkwood.02",
+      "order": 5,
+      "chapter": "firelink_shrine",
+      "quest": "hawkwood",
+      "type": "talk",
+      "text": "Talk to Hawkwood again after each boss until his dialogue stops changing.",
+      "character": "hawkwood",
+      "requires": [
+        "hawkwood.01"
+      ]
+    },
+    {
+      "id": "reach.high_wall",
+      "order": 6,
+      "chapter": "high_wall_of_lothric",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Enter the High Wall of Lothric.",
+      "requires": [
+        "reach.firelink_shrine"
+      ]
+    },
+    {
+      "id": "greirat.01",
+      "order": 7,
+      "chapter": "high_wall_of_lothric",
+      "quest": "greirat",
+      "type": "collect",
+      "text": "Find the Cell Key in the High Wall of Lothric.",
+      "character": "greirat",
+      "requires": [
+        "reach.high_wall"
+      ]
+    },
+    {
+      "id": "greirat.02",
+      "order": 8,
+      "chapter": "high_wall_of_lothric",
+      "quest": "greirat",
+      "type": "use",
+      "text": "Free Greirat from his cell below the Tower on the Wall bonfire.",
+      "character": "greirat",
+      "requires": [
+        "greirat.01"
+      ]
+    },
+    {
+      "id": "greirat.03",
+      "order": 9,
+      "chapter": "high_wall_of_lothric",
+      "quest": "greirat",
+      "type": "talk",
+      "text": "Talk to Greirat and agree to look for Loretta. He gives you a Blue Tearstone Ring and moves to Firelink.",
+      "character": "greirat",
+      "requires": [
+        "greirat.02"
+      ]
+    },
+    {
+      "id": "reach.tower_on_the_wall",
+      "order": 10,
+      "chapter": "high_wall_of_lothric",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Light the Tower on the Wall bonfire.",
+      "requires": [
+        "reach.high_wall"
+      ]
+    },
+    {
+      "id": "leonhard.01",
+      "order": 11,
+      "chapter": "high_wall_of_lothric",
+      "quest": "leonhard",
+      "type": "talk",
+      "text": "Return to Firelink and talk to Leonhard (next to Lothric's throne). He gives you Cracked Red Eye Orbs.",
+      "character": "leonhard",
+      "requires": [
+        "reach.tower_on_the_wall"
+      ]
+    },
+    {
+      "id": "boss.vordt",
+      "order": 12,
+      "chapter": "high_wall_of_lothric",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Vordt of the Boreal Valley.",
+      "requires": [
+        "reach.tower_on_the_wall"
+      ],
+      "boss": {
+        "name": "Vordt of the Boreal Valley"
+      }
+    },
+    {
+      "id": "reach.undead_settlement",
+      "order": 13,
+      "chapter": "undead_settlement",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Reach the Undead Settlement.",
+      "requires": [
+        "boss.vordt"
+      ]
+    },
+    {
+      "id": "yoel_yuria.01",
+      "order": 14,
+      "chapter": "undead_settlement",
+      "quest": "yoel_yuria",
+      "type": "talk",
+      "text": "Find Yoel of Londor among the dead pilgrims on the broken bridge and accept his offer.",
+      "character": "yoel",
+      "requires": [
+        "reach.undead_settlement"
+      ],
+      "conflicts": [
+        "yoel_before_watchers"
+      ]
+    },
+    {
+      "id": "yoel_yuria.02",
+      "order": 15,
+      "chapter": "undead_settlement",
+      "quest": "yoel_yuria",
+      "type": "use",
+      "text": "In Firelink, ask Yoel to \"Draw Out True Strength\" (one level per two deaths). Repeat until you have used it 5 times and hold 5 Dark Sigils.",
+      "character": "yoel",
+      "requires": [
+        "yoel_yuria.01"
+      ],
+      "warning": "Do not let the Fire Keeper heal your Dark Sigils at any point.",
+      "conflicts": [
+        "yoel_before_watchers",
+        "sigil_healing"
+      ],
+      "count": 5,
+      "deadline": {
+        "before": "boss.abyss_watchers",
+        "reason": "Yoel dies and Yuria never appears if the Abyss Watchers die first."
+      }
+    },
+    {
+      "id": "yoel_yuria.03",
+      "order": 16,
+      "chapter": "undead_settlement",
+      "quest": "yoel_yuria",
+      "type": "reload",
+      "text": "Reload the area (quit or warp). Yuria of Londor appears in Firelink next to Yoel's body.",
+      "character": "yuria",
+      "requires": [
+        "yoel_yuria.02"
+      ]
+    },
+    {
+      "id": "yoel_yuria.04",
+      "order": 17,
+      "chapter": "undead_settlement",
+      "quest": "yoel_yuria",
+      "type": "buy",
+      "text": "Buy the Tome of Londor from Yuria. Keep it for Karla.",
+      "character": "yuria",
+      "requires": [
+        "yoel_yuria.03"
+      ],
+      "conflicts": [
+        "irina_tomes"
+      ]
+    },
+    {
+      "id": "greirat.04",
+      "order": 18,
+      "chapter": "undead_settlement",
+      "quest": "greirat",
+      "type": "collect",
+      "text": "Cut down the hanging body on the balcony of the first house for Loretta's Bone.",
+      "character": "greirat",
+      "requires": [
+        "reach.undead_settlement",
+        "greirat.03"
+      ]
+    },
+    {
+      "id": "greirat.05",
+      "order": 19,
+      "chapter": "undead_settlement",
+      "quest": "greirat",
+      "type": "give",
+      "text": "Give Loretta's Bone to Greirat in Firelink.",
+      "character": "greirat",
+      "requires": [
+        "greirat.04"
+      ]
+    },
+    {
+      "id": "greirat.06",
+      "order": 20,
+      "chapter": "undead_settlement",
+      "quest": "greirat",
+      "type": "reload",
+      "text": "Reload the area and talk to Greirat again (Curl Up gesture).",
+      "character": "greirat",
+      "requires": [
+        "greirat.05"
+      ]
+    },
+    {
+      "id": "greirat.07",
+      "order": 21,
+      "chapter": "undead_settlement",
+      "quest": "greirat",
+      "type": "use",
+      "text": "Send Greirat scavenging. He returns with new stock after you defeat a boss.",
+      "character": "greirat",
+      "requires": [
+        "greirat.06"
+      ]
+    },
+    {
+      "id": "siegward.01",
+      "order": 22,
+      "chapter": "undead_settlement",
+      "quest": "siegward",
+      "type": "talk",
+      "text": "Talk to Siegward on the elevator inside the tower with the giant archer.",
+      "character": "siegward",
+      "requires": [
+        "reach.undead_settlement"
+      ]
+    },
+    {
+      "id": "siegward.02",
+      "order": 23,
+      "chapter": "undead_settlement",
+      "quest": "siegward",
+      "type": "talk",
+      "text": "Drop off the elevator at the right moment and talk to him on the ledge.",
+      "character": "siegward",
+      "requires": [
+        "siegward.01"
+      ]
+    },
+    {
+      "id": "siegward.03",
+      "order": 24,
+      "chapter": "undead_settlement",
+      "quest": "siegward",
+      "type": "kill",
+      "text": "Help Siegward kill the fire demon.",
+      "character": "siegward",
+      "requires": [
+        "siegward.02"
+      ]
+    },
+    {
+      "id": "leonhard.02",
+      "order": 25,
+      "chapter": "undead_settlement",
+      "quest": "leonhard",
+      "type": "collect",
+      "text": "Find a Pale Tongue in the area where you helped Siegward.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.01",
+        "siegward.03"
+      ]
+    },
+    {
+      "id": "leonhard.03",
+      "order": 26,
+      "chapter": "undead_settlement",
+      "quest": "leonhard",
+      "type": "talk",
+      "text": "Talk to Leonhard again. He gives you the Lift Chamber Key.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.02"
+      ]
+    },
+    {
+      "id": "leonhard.04",
+      "order": 27,
+      "chapter": "undead_settlement",
+      "quest": "leonhard",
+      "type": "use",
+      "text": "Open the locked door below the Tower on the Wall bonfire (High Wall) with the Lift Chamber Key.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.03"
+      ]
+    },
+    {
+      "id": "leonhard.05",
+      "order": 28,
+      "chapter": "undead_settlement",
+      "quest": "leonhard",
+      "type": "kill",
+      "text": "Kill the Darkwraith inside for the Red Eye Orb.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.04"
+      ]
+    },
+    {
+      "id": "leonhard.06",
+      "order": 29,
+      "chapter": "undead_settlement",
+      "quest": "leonhard",
+      "type": "talk",
+      "text": "Talk to Leonhard in Firelink again.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.05"
+      ],
+      "reward": "Leonhard unlocks his Rosaria's Fingers step (do that last, see Sirris conflict)."
+    },
+    {
+      "id": "cornyx.01",
+      "order": 30,
+      "chapter": "undead_settlement",
+      "quest": "cornyx",
+      "type": "use",
+      "text": "Free Cornyx from the cage near the Cliff Underside bonfire. He moves to Firelink.",
+      "character": "cornyx",
+      "requires": [
+        "reach.undead_settlement"
+      ]
+    },
+    {
+      "id": "irina_eygon.01",
+      "order": 31,
+      "chapter": "undead_settlement",
+      "quest": "irina_eygon",
+      "type": "collect",
+      "text": "Find the Mortician's Ashes near the area with falling arrows, before the Curse-Rotted Greatwood.",
+      "character": "irina",
+      "requires": [
+        "reach.undead_settlement"
+      ]
+    },
+    {
+      "id": "irina_eygon.02",
+      "order": 32,
+      "chapter": "undead_settlement",
+      "quest": "irina_eygon",
+      "type": "give",
+      "text": "Give the Mortician's Ashes to the Shrine Handmaid in Firelink and buy the key for 1,500 souls.",
+      "character": "irina",
+      "requires": [
+        "irina_eygon.01"
+      ]
+    },
+    {
+      "id": "irina_eygon.03",
+      "order": 33,
+      "chapter": "undead_settlement",
+      "quest": "irina_eygon",
+      "type": "use",
+      "text": "Use the key on the door next to the Cliff Underside shortcut and free Irina of Carim.",
+      "character": "irina",
+      "requires": [
+        "irina_eygon.02"
+      ]
+    },
+    {
+      "id": "boss.curse_rotted_greatwood",
+      "order": 34,
+      "chapter": "undead_settlement",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Curse-Rotted Greatwood (optional).",
+      "requires": [
+        "reach.undead_settlement"
+      ],
+      "optional": true,
+      "boss": {
+        "name": "Curse-Rotted Greatwood",
+        "optional": true
+      }
+    },
+    {
+      "id": "reach.road_of_sacrifices",
+      "order": 35,
+      "chapter": "road_of_sacrifices",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Reach the Road of Sacrifices.",
+      "requires": [
+        "reach.undead_settlement"
+      ]
+    },
+    {
+      "id": "anri_horace.01",
+      "order": 36,
+      "chapter": "road_of_sacrifices",
+      "quest": "anri_horace",
+      "type": "talk",
+      "text": "Light the Halfway Fortress bonfire and exhaust the dialogue of Anri of Astora and Horace the Hushed.",
+      "character": "anri",
+      "requires": [
+        "reach.road_of_sacrifices"
+      ]
+    },
+    {
+      "id": "sirris.01",
+      "order": 37,
+      "chapter": "road_of_sacrifices",
+      "quest": "sirris",
+      "type": "talk",
+      "text": "Return to Firelink. Sirris of the Sunless Realms now appears; talk to her.",
+      "character": "sirris",
+      "requires": [
+        "anri_horace.01"
+      ]
+    },
+    {
+      "id": "orbeck.01",
+      "order": 38,
+      "chapter": "road_of_sacrifices",
+      "quest": "orbeck",
+      "type": "talk",
+      "text": "Find Orbeck of Vinheim and talk to him (needs 10 Intelligence). He relocates to Firelink.",
+      "character": "orbeck",
+      "requires": [
+        "reach.road_of_sacrifices"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "irina_eygon.04",
+      "order": 39,
+      "chapter": "road_of_sacrifices",
+      "quest": "irina_eygon",
+      "type": "collect",
+      "text": "Pick up the Braille Divine Tome of Carim in the small tomb under the bridge on the way to the second bonfire.",
+      "character": "irina",
+      "requires": [
+        "reach.road_of_sacrifices"
+      ]
+    },
+    {
+      "id": "boss.crystal_sage",
+      "order": 40,
+      "chapter": "road_of_sacrifices",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Crystal Sage.",
+      "requires": [
+        "reach.road_of_sacrifices"
+      ],
+      "boss": {
+        "name": "Crystal Sage"
+      }
+    },
+    {
+      "id": "reach.cathedral",
+      "order": 41,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Reach the Cathedral of the Deep.",
+      "requires": [
+        "reach.road_of_sacrifices"
+      ]
+    },
+    {
+      "id": "patches.01",
+      "order": 42,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "patches",
+      "type": "talk",
+      "text": "Find Unbreakable Patches disguised as Siegward in the Cathedral.",
+      "character": "patches",
+      "requires": [
+        "reach.cathedral"
+      ],
+      "warning": "Do this before dropping through the Cathedral rafters (low-confidence report).",
+      "confidence": "medium",
+      "conflicts": [
+        "patches_rafters"
+      ]
+    },
+    {
+      "id": "patches.02",
+      "order": 43,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "patches",
+      "type": "use",
+      "text": "Cross the bridge he asks you to; he lowers it and you drop to the giants.",
+      "character": "patches",
+      "requires": [
+        "patches.01"
+      ]
+    },
+    {
+      "id": "patches.03",
+      "order": 44,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "patches",
+      "type": "talk",
+      "text": "Meet Patches on the other side. He apologises.",
+      "character": "patches",
+      "requires": [
+        "patches.02"
+      ]
+    },
+    {
+      "id": "patches.04",
+      "order": 45,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "patches",
+      "type": "buy",
+      "text": "Buy the Catarina Set from Patches.",
+      "character": "patches",
+      "requires": [
+        "patches.03"
+      ],
+      "conflicts": [
+        "greirat_siegward_patches"
+      ]
+    },
+    {
+      "id": "siegward.04",
+      "order": 46,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "siegward",
+      "type": "use",
+      "text": "Open the Cathedral main doors (shortcut near the boss gate).",
+      "character": "siegward",
+      "requires": [
+        "reach.cathedral"
+      ]
+    },
+    {
+      "id": "siegward.05",
+      "order": 47,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "siegward",
+      "type": "talk",
+      "text": "Find Siegward stuck in the well outside the Cleansing Chapel bonfire and talk to him.",
+      "character": "siegward",
+      "requires": [
+        "siegward.04",
+        "siegward.03"
+      ],
+      "conflicts": [
+        "greirat_siegward_patches"
+      ]
+    },
+    {
+      "id": "siegward.06",
+      "order": 48,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "siegward",
+      "type": "give",
+      "text": "Return his armor (the Catarina Set) to Siegward.",
+      "character": "siegward",
+      "requires": [
+        "siegward.05",
+        "patches.04"
+      ]
+    },
+    {
+      "id": "irina_eygon.05",
+      "order": 49,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "irina_eygon",
+      "type": "collect",
+      "text": "Collect the Deep Braille Divine Tome in the Cathedral. Keep it for Karla.",
+      "character": "irina",
+      "requires": [
+        "reach.cathedral"
+      ],
+      "warning": "Do not give this tome to Irina.",
+      "conflicts": [
+        "irina_tomes"
+      ]
+    },
+    {
+      "id": "boss.deacons",
+      "order": 50,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Deacons of the Deep.",
+      "requires": [
+        "reach.cathedral"
+      ],
+      "boss": {
+        "name": "Deacons of the Deep"
+      }
+    },
+    {
+      "id": "anri_horace.02",
+      "order": 51,
+      "chapter": "cathedral_of_the_deep",
+      "quest": "anri_horace",
+      "type": "talk",
+      "text": "Warp to Firelink and talk to Anri and Horace behind Aldrich's throne.",
+      "character": "anri",
+      "requires": [
+        "boss.deacons",
+        "anri_horace.01"
+      ]
+    },
+    {
+      "id": "reach.farron_keep",
+      "order": 52,
+      "chapter": "farron_keep",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Reach Farron Keep.",
+      "requires": [
+        "reach.road_of_sacrifices"
+      ]
+    },
+    {
+      "id": "orbeck.02",
+      "order": 53,
+      "chapter": "farron_keep",
+      "quest": "orbeck",
+      "type": "collect",
+      "text": "Obtain at least one scroll for Orbeck (Sage's, Golden, Logan's or Crystal Scroll).",
+      "character": "orbeck",
+      "requires": [
+        "reach.farron_keep"
+      ],
+      "warning": "Exact scroll locations were not verified; check a wiki for the earliest one.",
+      "confidence": "low"
+    },
+    {
+      "id": "orbeck.03",
+      "order": 54,
+      "chapter": "farron_keep",
+      "quest": "orbeck",
+      "type": "give",
+      "text": "Give Orbeck at least one scroll in Firelink.",
+      "character": "orbeck",
+      "requires": [
+        "orbeck.02"
+      ],
+      "conflicts": [
+        "orbeck_scroll"
+      ],
+      "deadline": {
+        "before": "boss.abyss_watchers",
+        "reason": "Orbeck vanishes for the whole playthrough otherwise."
+      }
+    },
+    {
+      "id": "sirris.02",
+      "order": 55,
+      "chapter": "farron_keep",
+      "quest": "sirris",
+      "type": "collect",
+      "text": "Collect the Dreamchaser's Ashes at the Old Wolf of Farron area.",
+      "character": "sirris",
+      "requires": [
+        "reach.farron_keep"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "sirris.03",
+      "order": 56,
+      "chapter": "farron_keep",
+      "quest": "sirris",
+      "type": "give",
+      "text": "Give the Dreamchaser's Ashes to the Shrine Handmaid in Firelink.",
+      "character": "sirris",
+      "requires": [
+        "sirris.02"
+      ]
+    },
+    {
+      "id": "sirris.04",
+      "order": 57,
+      "chapter": "farron_keep",
+      "quest": "sirris",
+      "type": "reload",
+      "text": "Reload the area and talk to Sirris. She can now be summoned.",
+      "character": "sirris",
+      "requires": [
+        "sirris.03"
+      ]
+    },
+    {
+      "id": "heysel.01",
+      "order": 58,
+      "chapter": "farron_keep",
+      "quest": "heysel",
+      "type": "use",
+      "text": "(Optional trade-off) Join Rosaria's Fingers in the Cathedral of the Deep (Rosaria's Bedchamber).",
+      "character": "heysel",
+      "requires": [
+        "reach.cathedral"
+      ],
+      "optional": true,
+      "route": "heysel",
+      "warning": "Cancels Sirris's questline.",
+      "conflicts": [
+        "heysel_exclusive",
+        "sirris_rosaria"
+      ]
+    },
+    {
+      "id": "heysel.02",
+      "order": 59,
+      "chapter": "farron_keep",
+      "quest": "heysel",
+      "type": "kill",
+      "text": "Be embered and kill Yellowfinger Heysel's red phantom near the giant crabs in the shallows.",
+      "character": "heysel",
+      "requires": [
+        "reach.farron_keep"
+      ],
+      "optional": true,
+      "route": "heysel",
+      "confidence": "medium",
+      "conflicts": [
+        "heysel_exclusive"
+      ]
+    },
+    {
+      "id": "heysel.03",
+      "order": 60,
+      "chapter": "farron_keep",
+      "quest": "heysel",
+      "type": "use",
+      "text": "Extinguish the three Farron flames.",
+      "character": "heysel",
+      "requires": [
+        "heysel.02"
+      ],
+      "optional": true,
+      "route": "heysel",
+      "confidence": "medium"
+    },
+    {
+      "id": "heysel.04",
+      "order": 61,
+      "chapter": "farron_keep",
+      "quest": "heysel",
+      "type": "summon",
+      "text": "Use Heysel's summon sign near the slug tower by the ladder to the Old Wolf.",
+      "character": "heysel",
+      "requires": [
+        "heysel.03"
+      ],
+      "optional": true,
+      "route": "heysel",
+      "confidence": "medium",
+      "deadline": {
+        "before": "boss.abyss_watchers",
+        "reason": "Heysel cannot be summoned after the Watchers die."
+      }
+    },
+    {
+      "id": "checkpoint.before_watchers",
+      "order": 62,
+      "chapter": "farron_keep",
+      "quest": "main_path",
+      "type": "checkpoint",
+      "text": "Checkpoint before the Abyss Watchers: Yoel's 5 level-ups done, Orbeck has a scroll, (optional) Heysel finished.",
+      "requires": [
+        "yoel_yuria.02",
+        "orbeck.03"
+      ]
+    },
+    {
+      "id": "boss.abyss_watchers",
+      "order": 63,
+      "chapter": "farron_keep",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Abyss Watchers.",
+      "requires": [
+        "checkpoint.before_watchers"
+      ],
+      "boss": {
+        "name": "Abyss Watchers"
+      }
+    },
+    {
+      "id": "patches.05",
+      "order": 64,
+      "chapter": "farron_keep",
+      "quest": "patches",
+      "type": "buy",
+      "text": "In Firelink, buy the Tower Key (20,000 souls) from the Shrine Handmaid.",
+      "character": "patches",
+      "requires": [
+        "boss.abyss_watchers"
+      ],
+      "warning": "Do NOT give the Fire Keeper's Soul to the Fire Keeper (it lets her heal Dark Sigils).",
+      "confidence": "medium",
+      "conflicts": [
+        "sigil_healing"
+      ]
+    },
+    {
+      "id": "patches.06",
+      "order": 65,
+      "chapter": "farron_keep",
+      "quest": "patches",
+      "type": "use",
+      "text": "Climb the tower behind Firelink, collect the Fire Keeper's Soul, and ride the lift down. Patches traps you.",
+      "character": "patches",
+      "requires": [
+        "patches.05"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "patches.07",
+      "order": 66,
+      "chapter": "farron_keep",
+      "quest": "patches",
+      "type": "talk",
+      "text": "Escape the tower and talk to Patches. He becomes a permanent merchant in Firelink.",
+      "character": "patches",
+      "requires": [
+        "patches.06"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "reach.catacombs",
+      "order": 67,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Reach the Catacombs of Carthus.",
+      "requires": [
+        "boss.abyss_watchers"
+      ]
+    },
+    {
+      "id": "anri_horace.03",
+      "order": 68,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "anri_horace",
+      "type": "talk",
+      "text": "Find Anri alone on the ledge to the right of the creaky rope bridge. Exhaust their dialogue.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.02",
+        "reach.catacombs"
+      ]
+    },
+    {
+      "id": "anri_horace.04",
+      "order": 69,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "anri_horace",
+      "type": "choice",
+      "text": "Choose Anri's route: Route 1 (marry, enables Ending D) or Route 2 (fight Aldrich together).",
+      "character": "anri",
+      "requires": [
+        "anri_horace.03"
+      ],
+      "conflicts": [
+        "anri_routes"
+      ]
+    },
+    {
+      "id": "anri_horace.05",
+      "order": 70,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "anri_horace",
+      "type": "use",
+      "text": "[Route 2] Hit the rope-bridge posts so it collapses, then climb down toward Smouldering Lake.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.04"
+      ],
+      "route": "anri_route_2",
+      "conflicts": [
+        "horace_before_wolnir"
+      ],
+      "deadline": {
+        "before": "boss.wolnir",
+        "reason": "Route 2 cannot continue if Wolnir dies first."
+      }
+    },
+    {
+      "id": "reach.smouldering_lake",
+      "order": 71,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "[Route 2] Pass the Fire Demon and light the Smouldering Lake bonfire.",
+      "requires": [
+        "anri_horace.04"
+      ],
+      "route": "anri_route_2"
+    },
+    {
+      "id": "anri_horace.06",
+      "order": 72,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "anri_horace",
+      "type": "kill",
+      "text": "[Route 2] Go down the first entrance on the right and kill the hollowed Horace in the open area.",
+      "character": "horace",
+      "requires": [
+        "reach.smouldering_lake"
+      ],
+      "route": "anri_route_2",
+      "warning": "Kill Horace BEFORE telling Anri where he is.",
+      "conflicts": [
+        "horace_order"
+      ]
+    },
+    {
+      "id": "anri_horace.07",
+      "order": 73,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "anri_horace",
+      "type": "talk",
+      "text": "[Route 2] Return to Anri on the Catacombs ledge and tell them where Horace was. You receive the Ring of the Evil Eye.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.06"
+      ],
+      "route": "anri_route_2",
+      "conflicts": [
+        "horace_order",
+        "horace_before_wolnir"
+      ]
+    },
+    {
+      "id": "cornyx.02",
+      "order": 74,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "cornyx",
+      "type": "summon",
+      "text": "Use Great Swamp Cuculus's summon sign for the Old Demon King.",
+      "character": "cornyx",
+      "requires": [
+        "reach.smouldering_lake"
+      ],
+      "optional": true,
+      "conflicts": [
+        "cuculus_alive"
+      ]
+    },
+    {
+      "id": "boss.old_demon_king",
+      "order": 75,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Old Demon King (keep Cuculus alive).",
+      "requires": [
+        "cornyx.02"
+      ],
+      "optional": true,
+      "conflicts": [
+        "cuculus_alive"
+      ],
+      "boss": {
+        "name": "Old Demon King",
+        "optional": true
+      }
+    },
+    {
+      "id": "cornyx.03",
+      "order": 76,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "cornyx",
+      "type": "reward",
+      "text": "Revisit Cornyx's old cage spot in the Undead Settlement for his armor set and the Spotted Whip.",
+      "character": "cornyx",
+      "requires": [
+        "boss.old_demon_king"
+      ],
+      "optional": true
+    },
+    {
+      "id": "boss.wolnir",
+      "order": 77,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat High Lord Wolnir.",
+      "requires": [
+        "reach.catacombs"
+      ],
+      "boss": {
+        "name": "High Lord Wolnir"
+      }
+    },
+    {
+      "id": "hawkwood.03",
+      "order": 78,
+      "chapter": "catacombs_smouldering_lake",
+      "quest": "hawkwood",
+      "type": "info",
+      "text": "Hawkwood leaves Firelink. Begin collecting the four dragon stones.",
+      "character": "hawkwood",
+      "requires": [
+        "boss.wolnir"
+      ]
+    },
+    {
+      "id": "reach.irithyll",
+      "order": 79,
+      "chapter": "irithyll_of_the_boreal_valley",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Cross the bridge into the Boreal Valley and light the first Irithyll bonfire.",
+      "requires": [
+        "boss.wolnir"
+      ]
+    },
+    {
+      "id": "greirat.08",
+      "order": 80,
+      "chapter": "irithyll_of_the_boreal_valley",
+      "quest": "greirat",
+      "type": "use",
+      "text": "Return to Firelink and send Greirat scavenging a second time.",
+      "character": "greirat",
+      "requires": [
+        "reach.irithyll",
+        "greirat.03"
+      ],
+      "warning": "Do not enter Irithyll Dungeon or the Profaned Capital until the Pontiff is dead.",
+      "conflicts": [
+        "greirat_dungeon",
+        "greirat_siegward_patches"
+      ]
+    },
+    {
+      "id": "sirris.05",
+      "order": 81,
+      "chapter": "irithyll_of_the_boreal_valley",
+      "quest": "sirris",
+      "type": "use",
+      "text": "Sit at the first Irithyll bonfire, return to the bridge and use Sirris's summon sign.",
+      "character": "sirris",
+      "requires": [
+        "sirris.04",
+        "reach.irithyll"
+      ]
+    },
+    {
+      "id": "sirris.06",
+      "order": 82,
+      "chapter": "irithyll_of_the_boreal_valley",
+      "quest": "sirris",
+      "type": "kill",
+      "text": "Kill Creighton the Wanderer, then talk to Sirris in Firelink.",
+      "character": "sirris",
+      "requires": [
+        "sirris.05"
+      ]
+    },
+    {
+      "id": "siegward.07",
+      "order": 83,
+      "chapter": "irithyll_of_the_boreal_valley",
+      "quest": "siegward",
+      "type": "talk",
+      "text": "Talk to Siegward in the kitchen near the lake-like area and share Estus Soup.",
+      "character": "siegward",
+      "requires": [
+        "siegward.06",
+        "reach.irithyll"
+      ],
+      "conflicts": [
+        "siegward_kitchen",
+        "greirat_siegward_patches"
+      ],
+      "deadline": {
+        "before": "reach.irithyll_dungeon",
+        "reason": "He won't be in his cell otherwise."
+      }
+    },
+    {
+      "id": "anri_horace.08",
+      "order": 84,
+      "chapter": "irithyll_of_the_boreal_valley",
+      "quest": "anri_horace",
+      "type": "talk",
+      "text": "Talk to Anri at the Church of Yorshka bonfire until the dialogue ends (receive the Quiet Resolve gesture).",
+      "character": "anri",
+      "requires": [
+        "anri_horace.03",
+        "reach.irithyll"
+      ]
+    },
+    {
+      "id": "anri_horace.09",
+      "order": 85,
+      "chapter": "irithyll_of_the_boreal_valley",
+      "quest": "anri_horace",
+      "type": "kill",
+      "text": "[Route 2] Kill the pilgrim hiding as a statue in the corner near the Church entrance.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.08"
+      ],
+      "route": "anri_route_2",
+      "warning": "Route 1: do NOT kill this pilgrim.",
+      "conflicts": [
+        "anri_routes"
+      ],
+      "deadline": {
+        "before": "boss.pontiff",
+        "reason": "Required for the Anri summon before the Pontiff."
+      }
+    },
+    {
+      "id": "boss.pontiff",
+      "order": 86,
+      "chapter": "irithyll_of_the_boreal_valley",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Pontiff Sulyvahn.",
+      "requires": [
+        "reach.irithyll"
+      ],
+      "boss": {
+        "name": "Pontiff Sulyvahn"
+      }
+    },
+    {
+      "id": "reach.irithyll_dungeon",
+      "order": 87,
+      "chapter": "irithyll_dungeon_profaned_capital",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Enter Irithyll Dungeon (only after the Pontiff and after the kitchen conversation with Siegward).",
+      "requires": [
+        "boss.pontiff",
+        "siegward.07"
+      ],
+      "conflicts": [
+        "greirat_dungeon",
+        "siegward_kitchen"
+      ]
+    },
+    {
+      "id": "siegward.08",
+      "order": 88,
+      "chapter": "irithyll_dungeon_profaned_capital",
+      "quest": "siegward",
+      "type": "talk",
+      "text": "Find Siegward in his cell in the dungeon and talk to him.",
+      "character": "siegward",
+      "requires": [
+        "reach.irithyll_dungeon"
+      ]
+    },
+    {
+      "id": "siegward.09",
+      "order": 89,
+      "chapter": "irithyll_dungeon_profaned_capital",
+      "quest": "siegward",
+      "type": "collect",
+      "text": "Find the cell key in a chest on the same dungeon level.",
+      "character": "siegward",
+      "requires": [
+        "siegward.08"
+      ]
+    },
+    {
+      "id": "siegward.10",
+      "order": 90,
+      "chapter": "irithyll_dungeon_profaned_capital",
+      "quest": "siegward",
+      "type": "use",
+      "text": "Reach his cell via the Profaned Capital and free him.",
+      "character": "siegward",
+      "requires": [
+        "siegward.09"
+      ]
+    },
+    {
+      "id": "hawkwood.04",
+      "order": 91,
+      "chapter": "irithyll_dungeon_profaned_capital",
+      "quest": "hawkwood",
+      "type": "collect",
+      "text": "Take the Dragon Torso Stone from the statue at the shortcut lift.",
+      "character": "hawkwood",
+      "requires": [
+        "reach.irithyll_dungeon"
+      ]
+    },
+    {
+      "id": "karla.01",
+      "order": 92,
+      "chapter": "irithyll_dungeon_profaned_capital",
+      "quest": "karla",
+      "type": "use",
+      "text": "Free Karla from her cell in Irithyll Dungeon. She moves to Firelink.",
+      "character": "karla",
+      "requires": [
+        "reach.irithyll_dungeon"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "boss.yhorm",
+      "order": 93,
+      "chapter": "irithyll_dungeon_profaned_capital",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Yhorm the Giant (with Siegward's help).",
+      "requires": [
+        "siegward.10"
+      ],
+      "boss": {
+        "name": "Yhorm the Giant"
+      }
+    },
+    {
+      "id": "siegward.11",
+      "order": 94,
+      "chapter": "irithyll_dungeon_profaned_capital",
+      "quest": "siegward",
+      "type": "talk",
+      "text": "After the fight, talk to Siegward until he falls asleep.",
+      "character": "siegward",
+      "requires": [
+        "boss.yhorm"
+      ]
+    },
+    {
+      "id": "siegward.12",
+      "order": 95,
+      "chapter": "irithyll_dungeon_profaned_capital",
+      "quest": "siegward",
+      "type": "reload",
+      "text": "Reload and collect his equipment from the throne room floor.",
+      "character": "siegward",
+      "requires": [
+        "siegward.11"
+      ]
+    },
+    {
+      "id": "reach.anor_londo",
+      "order": 96,
+      "chapter": "anor_londo",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Reach the Anor Londo bonfire.",
+      "requires": [
+        "boss.pontiff"
+      ]
+    },
+    {
+      "id": "anri_horace.10",
+      "order": 97,
+      "chapter": "anor_londo",
+      "quest": "anri_horace",
+      "type": "talk",
+      "text": "[Route 1] Return to Firelink and talk to Yuria after the Pontiff. She says your spouse is ready.",
+      "character": "yuria",
+      "requires": [
+        "boss.pontiff",
+        "yoel_yuria.03"
+      ],
+      "route": "anri_route_1",
+      "conflicts": [
+        "anri_routes"
+      ]
+    },
+    {
+      "id": "anri_horace.11",
+      "order": 98,
+      "chapter": "anor_londo",
+      "quest": "anri_horace",
+      "type": "use",
+      "text": "[Route 1] Go past the Pontiff bonfire into the castle, past the Silver Knights, and hit the statue to reveal an illusory wall.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.10"
+      ],
+      "route": "anri_route_1"
+    },
+    {
+      "id": "anri_horace.12",
+      "order": 99,
+      "chapter": "anor_londo",
+      "quest": "anri_horace",
+      "type": "talk",
+      "text": "[Route 1] Talk to the pilgrim behind the wall; he gives you the Sword of Avowal.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.11"
+      ],
+      "route": "anri_route_1"
+    },
+    {
+      "id": "anri_horace.13",
+      "order": 100,
+      "chapter": "anor_londo",
+      "quest": "anri_horace",
+      "type": "use",
+      "text": "[Route 1] Walk down the long hall and use the Sword of Avowal on Anri's body at the altar. You gain 3 Dark Sigils (8 total).",
+      "character": "anri",
+      "requires": [
+        "anri_horace.12"
+      ],
+      "route": "anri_route_1",
+      "reward": "3 Dark Sigils"
+    },
+    {
+      "id": "anri_horace.14",
+      "order": 101,
+      "chapter": "anor_londo",
+      "quest": "anri_horace",
+      "type": "collect",
+      "text": "[Route 1] Take the Chameleon spell from the dead pilgrim.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.13"
+      ],
+      "optional": true,
+      "route": "anri_route_1"
+    },
+    {
+      "id": "anri_horace.15",
+      "order": 102,
+      "chapter": "anor_londo",
+      "quest": "anri_horace",
+      "type": "talk",
+      "text": "[Route 1] Return to Firelink and exhaust all of Yuria's dialogue.",
+      "character": "yuria",
+      "requires": [
+        "anri_horace.13"
+      ],
+      "route": "anri_route_1"
+    },
+    {
+      "id": "anri_horace.16",
+      "order": 103,
+      "chapter": "anor_londo",
+      "quest": "anri_horace",
+      "type": "summon",
+      "text": "[Route 2] Use Anri's summon sign in front of the castle doors.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.07",
+        "reach.anor_londo"
+      ],
+      "route": "anri_route_2"
+    },
+    {
+      "id": "boss.aldrich",
+      "order": 104,
+      "chapter": "anor_londo",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Aldrich, Devourer of Gods (Route 2: Anri must survive).",
+      "requires": [
+        "reach.anor_londo"
+      ],
+      "boss": {
+        "name": "Aldrich, Devourer of Gods"
+      }
+    },
+    {
+      "id": "anri_horace.17",
+      "order": 105,
+      "chapter": "anor_londo",
+      "quest": "anri_horace",
+      "type": "talk",
+      "text": "[Route 2] Speak to Ludleth in Firelink for Anri's Straight Sword.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.16",
+        "boss.aldrich"
+      ],
+      "route": "anri_route_2"
+    },
+    {
+      "id": "anri_horace.18",
+      "order": 106,
+      "chapter": "anor_londo",
+      "quest": "anri_horace",
+      "type": "kill",
+      "text": "[Route 2] Return to Horace's grave in Smouldering Lake and kill the hollowed Anri.",
+      "character": "anri",
+      "requires": [
+        "anri_horace.17"
+      ],
+      "route": "anri_route_2"
+    },
+    {
+      "id": "sirris.07",
+      "order": 107,
+      "chapter": "anor_londo",
+      "quest": "sirris",
+      "type": "use",
+      "text": "Return to the Undead Settlement boss-door room (Transposing Kiln required) and use Sirris's summon sign.",
+      "character": "sirris",
+      "requires": [
+        "sirris.06",
+        "boss.aldrich"
+      ]
+    },
+    {
+      "id": "sirris.08",
+      "order": 108,
+      "chapter": "anor_londo",
+      "quest": "sirris",
+      "type": "kill",
+      "text": "Fight Holy Knight Hodrick and keep Sirris alive.",
+      "character": "sirris",
+      "requires": [
+        "sirris.07"
+      ],
+      "conflicts": [
+        "sirris_survive"
+      ]
+    },
+    {
+      "id": "sirris.09",
+      "order": 109,
+      "chapter": "anor_londo",
+      "quest": "sirris",
+      "type": "talk",
+      "text": "Talk to Sirris in Firelink.",
+      "character": "sirris",
+      "requires": [
+        "sirris.08"
+      ]
+    },
+    {
+      "id": "reach.dancer",
+      "order": 110,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Return to the High Wall of Lothric (Dancer's arena).",
+      "requires": [
+        "boss.aldrich",
+        "boss.yhorm"
+      ]
+    },
+    {
+      "id": "boss.dancer",
+      "order": 111,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Dancer of the Boreal Valley.",
+      "requires": [
+        "reach.dancer"
+      ],
+      "boss": {
+        "name": "Dancer of the Boreal Valley"
+      }
+    },
+    {
+      "id": "reach.lothric_castle",
+      "order": 112,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Reach Lothric Castle.",
+      "requires": [
+        "boss.dancer"
+      ]
+    },
+    {
+      "id": "greirat.09",
+      "order": 113,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "greirat",
+      "type": "use",
+      "text": "Send Greirat scavenging a third time. He dies; this is required for his ashes.",
+      "character": "greirat",
+      "requires": [
+        "greirat.08",
+        "reach.lothric_castle"
+      ],
+      "conflicts": [
+        "greirat_third_trip"
+      ]
+    },
+    {
+      "id": "boss.dragonslayer_armour",
+      "order": 114,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Dragonslayer Armour.",
+      "requires": [
+        "reach.lothric_castle"
+      ],
+      "boss": {
+        "name": "Dragonslayer Armour"
+      }
+    },
+    {
+      "id": "irina_eygon.06",
+      "order": 115,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "irina_eygon",
+      "type": "collect",
+      "text": "Turn around from the Dragonslayer Armour bonfire and drop down for the Braille Divine Tome of Lothric.",
+      "character": "irina",
+      "requires": [
+        "boss.dragonslayer_armour"
+      ]
+    },
+    {
+      "id": "boss.oceiros",
+      "order": 116,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Oceiros, the Consumed King (optional).",
+      "requires": [
+        "reach.lothric_castle"
+      ],
+      "optional": true,
+      "boss": {
+        "name": "Oceiros, the Consumed King",
+        "optional": true
+      }
+    },
+    {
+      "id": "orbeck.04",
+      "order": 117,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "orbeck",
+      "type": "buy",
+      "text": "Buy all of Orbeck's spells and exhaust his dialogue before the Twin Princes.",
+      "character": "orbeck",
+      "requires": [
+        "orbeck.03"
+      ],
+      "deadline": {
+        "before": "boss.twin_princes",
+        "reason": "Orbeck leaves Firelink after the fight."
+      }
+    },
+    {
+      "id": "boss.twin_princes",
+      "order": 118,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Lothric, Younger Prince and Lorian, Elder Prince.",
+      "requires": [
+        "boss.dragonslayer_armour",
+        "orbeck.04"
+      ],
+      "boss": {
+        "name": "Twin Princes"
+      }
+    },
+    {
+      "id": "orbeck.05",
+      "order": 119,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "orbeck",
+      "type": "collect",
+      "text": "Loot Orbeck's Ashes in the Grand Archives.",
+      "character": "orbeck",
+      "requires": [
+        "boss.twin_princes"
+      ]
+    },
+    {
+      "id": "orbeck.06",
+      "order": 120,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "orbeck",
+      "type": "give",
+      "text": "Give the ashes to the Handmaid (his equipment) OR to Yuria (Morion Blade). Choose one.",
+      "character": "orbeck",
+      "requires": [
+        "orbeck.05"
+      ],
+      "conflicts": [
+        "orbeck_ashes"
+      ]
+    },
+    {
+      "id": "greirat.10",
+      "order": 121,
+      "chapter": "lothric_castle_grand_archives",
+      "quest": "greirat",
+      "type": "collect",
+      "text": "Find Greirat's Ashes on the roof in the Grand Archives and give them to the Handmaid.",
+      "character": "greirat",
+      "requires": [
+        "greirat.09"
+      ]
+    },
+    {
+      "id": "reach.archdragon_peak",
+      "order": 122,
+      "chapter": "archdragon_peak",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Use the meditation gesture at the altar next to the Dragon Torso Stone statue to reach Archdragon Peak.",
+      "requires": [
+        "hawkwood.04"
+      ],
+      "optional": true
+    },
+    {
+      "id": "boss.ancient_wyvern",
+      "order": 123,
+      "chapter": "archdragon_peak",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Ancient Wyvern.",
+      "requires": [
+        "reach.archdragon_peak"
+      ],
+      "optional": true,
+      "boss": {
+        "name": "Ancient Wyvern",
+        "optional": true
+      }
+    },
+    {
+      "id": "hawkwood.05",
+      "order": 124,
+      "chapter": "archdragon_peak",
+      "quest": "hawkwood",
+      "type": "collect",
+      "text": "Collect the Dragon Head Stone dropped by the Ancient Wyvern.",
+      "character": "hawkwood",
+      "requires": [
+        "boss.ancient_wyvern"
+      ]
+    },
+    {
+      "id": "hawkwood.06",
+      "order": 125,
+      "chapter": "archdragon_peak",
+      "quest": "hawkwood",
+      "type": "collect",
+      "text": "Use the meditation gesture at the altar outside the third Archdragon Peak bonfire for the Twinkling Dragon Torso Stone.",
+      "character": "hawkwood",
+      "requires": [
+        "reach.archdragon_peak"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "hawkwood.07",
+      "order": 126,
+      "chapter": "archdragon_peak",
+      "quest": "hawkwood",
+      "type": "talk",
+      "text": "Talk to Andre in Firelink; he mentions Hawkwood and gives you an item.",
+      "character": "hawkwood",
+      "requires": [
+        "hawkwood.04",
+        "hawkwood.05",
+        "hawkwood.06"
+      ]
+    },
+    {
+      "id": "hawkwood.08",
+      "order": 127,
+      "chapter": "archdragon_peak",
+      "quest": "hawkwood",
+      "type": "reach",
+      "text": "Return to the Abyss Watchers bonfire in Farron Keep.",
+      "character": "hawkwood",
+      "requires": [
+        "hawkwood.07"
+      ]
+    },
+    {
+      "id": "boss.hawkwood",
+      "order": 128,
+      "chapter": "archdragon_peak",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Hawkwood (he holds your dragon stones if you lose).",
+      "requires": [
+        "hawkwood.08"
+      ],
+      "optional": true,
+      "conflicts": [
+        "hawkwood_stones"
+      ],
+      "boss": {
+        "name": "Hawkwood",
+        "optional": true
+      }
+    },
+    {
+      "id": "boss.nameless_king",
+      "order": 129,
+      "chapter": "archdragon_peak",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Nameless King (optional).",
+      "requires": [
+        "reach.archdragon_peak"
+      ],
+      "optional": true,
+      "boss": {
+        "name": "Nameless King",
+        "optional": true
+      }
+    },
+    {
+      "id": "reach.untended_graves",
+      "order": 130,
+      "chapter": "untended_graves",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Unlock and enter the Untended Graves via the Cemetery of Ash.",
+      "requires": [
+        "boss.twin_princes"
+      ],
+      "optional": true,
+      "warning": "Unlock requirements (Coiled Sword Fragment) were not verified in this data set; check a wiki.",
+      "confidence": "low"
+    },
+    {
+      "id": "fire_keeper.01",
+      "order": 131,
+      "chapter": "untended_graves",
+      "quest": "fire_keeper",
+      "type": "collect",
+      "text": "Take the Eyes of a Fire Keeper in Untended Graves.",
+      "character": "fire_keeper",
+      "requires": [
+        "reach.untended_graves"
+      ],
+      "optional": true
+    },
+    {
+      "id": "fire_keeper.02",
+      "order": 132,
+      "chapter": "untended_graves",
+      "quest": "fire_keeper",
+      "type": "give",
+      "text": "Give the Eyes of a Fire Keeper to the Fire Keeper in Firelink.",
+      "character": "fire_keeper",
+      "requires": [
+        "fire_keeper.01"
+      ],
+      "optional": true
+    },
+    {
+      "id": "boss.champion_gundyr",
+      "order": 133,
+      "chapter": "untended_graves",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Champion Gundyr (optional).",
+      "requires": [
+        "reach.untended_graves"
+      ],
+      "optional": true,
+      "boss": {
+        "name": "Champion Gundyr",
+        "optional": true
+      }
+    },
+    {
+      "id": "dlc_gael.01",
+      "order": 134,
+      "chapter": "ashes_of_ariandel",
+      "quest": "dlc_gael",
+      "type": "reach",
+      "text": "Warp to the Cleansing Chapel bonfire and find Gael at the right-hand altar.",
+      "character": "gael",
+      "requires": [
+        "reach.cathedral"
+      ],
+      "warning": "Requires the Ashes of Ariandel DLC."
+    },
+    {
+      "id": "dlc_gael.02",
+      "order": 135,
+      "chapter": "ashes_of_ariandel",
+      "quest": "dlc_gael",
+      "type": "talk",
+      "text": "Exhaust Gael's dialogue and accept his request. You are teleported into the painting.",
+      "character": "gael",
+      "requires": [
+        "dlc_gael.01"
+      ]
+    },
+    {
+      "id": "reach.snowfield",
+      "order": 136,
+      "chapter": "ashes_of_ariandel",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Exit the cave and light the first Snowfield bonfire.",
+      "requires": [
+        "dlc_gael.02"
+      ]
+    },
+    {
+      "id": "dlc_corvian_settler.01",
+      "order": 137,
+      "chapter": "ashes_of_ariandel",
+      "quest": "dlc_corvian_settler",
+      "type": "talk",
+      "text": "In the Corvian Settlement, talk to the Forlorn Corvian Settler sitting on a chair and answer \"I am Ash\".",
+      "character": "corvian_settler",
+      "requires": [
+        "reach.snowfield"
+      ]
+    },
+    {
+      "id": "boss.gravetender",
+      "order": 138,
+      "chapter": "ashes_of_ariandel",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Champion's Gravetender and Gravetender Greatwolf.",
+      "requires": [
+        "reach.snowfield"
+      ],
+      "boss": {
+        "name": "Champion's Gravetender and Gravetender Greatwolf"
+      }
+    },
+    {
+      "id": "dlc_gael.03",
+      "order": 139,
+      "chapter": "ashes_of_ariandel",
+      "quest": "dlc_gael",
+      "type": "summon",
+      "text": "Summon Gael for the Friede fight.",
+      "character": "gael",
+      "requires": [
+        "boss.gravetender"
+      ],
+      "conflicts": [
+        "ariandel_first"
+      ],
+      "deadline": {
+        "before": "reach.dreg_heap",
+        "reason": "Gael cannot be summoned for Friede if you explore The Ringed City first."
+      }
+    },
+    {
+      "id": "boss.friede",
+      "order": 140,
+      "chapter": "ashes_of_ariandel",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Sister Friede (and Father Ariandel).",
+      "requires": [
+        "boss.gravetender"
+      ],
+      "boss": {
+        "name": "Sister Friede"
+      }
+    },
+    {
+      "id": "dlc_corvian_settler.02",
+      "order": 141,
+      "chapter": "ashes_of_ariandel",
+      "quest": "dlc_corvian_settler",
+      "type": "talk",
+      "text": "After Friede, return to the Forlorn Corvian Settler and talk to him again.",
+      "character": "corvian_settler",
+      "requires": [
+        "dlc_corvian_settler.01",
+        "boss.friede"
+      ],
+      "reward": "Titanite Slab"
+    },
+    {
+      "id": "reach.dreg_heap",
+      "order": 142,
+      "chapter": "the_dreg_heap",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Enter The Dreg Heap: use the bonfire that spawns after Friede, or the Kiln route after the four Lords of Cinder.",
+      "requires": [
+        "boss.friede"
+      ]
+    },
+    {
+      "id": "dlc_lapp.01",
+      "order": 143,
+      "chapter": "the_dreg_heap",
+      "quest": "dlc_lapp",
+      "type": "talk",
+      "text": "Talk to Lapp at The Dreg Heap.",
+      "character": "lapp",
+      "requires": [
+        "reach.dreg_heap"
+      ],
+      "conflicts": [
+        "lapp_alive"
+      ]
+    },
+    {
+      "id": "dlc_lapp.02",
+      "order": 144,
+      "chapter": "the_dreg_heap",
+      "quest": "dlc_lapp",
+      "type": "use",
+      "text": "At the Earthen Peak Ruins bonfire, warp away and back to the same bonfire; Lapp appears seated nearby. Talk to him.",
+      "character": "lapp",
+      "requires": [
+        "dlc_lapp.01"
+      ]
+    },
+    {
+      "id": "dlc_lapp.03",
+      "order": 145,
+      "chapter": "the_dreg_heap",
+      "quest": "dlc_lapp",
+      "type": "use",
+      "text": "Repeat the warp away/back cycle three more times until Lapp is standing, then talk to him to receive a Titanite Slab and talk again.",
+      "character": "lapp",
+      "requires": [
+        "dlc_lapp.02"
+      ],
+      "count": 3,
+      "reward": "Titanite Slab"
+    },
+    {
+      "id": "dlc_gael.04",
+      "order": 146,
+      "chapter": "the_dreg_heap",
+      "quest": "dlc_gael",
+      "type": "summon",
+      "text": "Summon Gael (and Lapp) for the Demon Prince.",
+      "character": "gael",
+      "requires": [
+        "reach.dreg_heap"
+      ],
+      "optional": true
+    },
+    {
+      "id": "boss.demon_prince",
+      "order": 147,
+      "chapter": "the_dreg_heap",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Demon Prince.",
+      "requires": [
+        "reach.dreg_heap"
+      ],
+      "boss": {
+        "name": "Demon Prince"
+      }
+    },
+    {
+      "id": "reach.ringed_city",
+      "order": 148,
+      "chapter": "the_ringed_city",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Take the Small Envoy Banner and descend the cliff to reach The Ringed City.",
+      "requires": [
+        "boss.demon_prince"
+      ]
+    },
+    {
+      "id": "reach.ringed_inner_wall",
+      "order": 149,
+      "chapter": "the_ringed_city",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Light the Ringed Inner Wall bonfire.",
+      "requires": [
+        "reach.ringed_city"
+      ]
+    },
+    {
+      "id": "dlc_lapp.04",
+      "order": 150,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_lapp",
+      "type": "talk",
+      "text": "At the Ringed Inner Wall bonfire, exhaust Lapp's dialogue (Siegbrau gift).",
+      "character": "lapp",
+      "requires": [
+        "dlc_lapp.03",
+        "reach.ringed_inner_wall"
+      ]
+    },
+    {
+      "id": "dlc_shira.01",
+      "order": 151,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_shira",
+      "type": "talk",
+      "text": "Talk to Shira at the Ringed Inner Wall: answer \"Gwyn\" first, keep exhausting her dialogue and accept her request (kill Midir).",
+      "character": "shira",
+      "requires": [
+        "reach.ringed_inner_wall"
+      ]
+    },
+    {
+      "id": "reach.ringed_streets",
+      "order": 152,
+      "chapter": "the_ringed_city",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Light the Ringed City Streets bonfire.",
+      "requires": [
+        "reach.ringed_inner_wall"
+      ]
+    },
+    {
+      "id": "dlc_lapp.05",
+      "order": 153,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_lapp",
+      "type": "use",
+      "text": "Solve the \"Show Your Humanity\" wall puzzle near Ringed City Streets and pray at the Purging Monument.",
+      "character": "lapp",
+      "requires": [
+        "dlc_lapp.04",
+        "reach.ringed_streets"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "dlc_lapp.06",
+      "order": 154,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_lapp",
+      "type": "talk",
+      "text": "Find Lapp seated on a chair, tell him about the monument and exhaust his dialogue (Covetous Gold Serpent Ring +3).",
+      "character": "lapp",
+      "requires": [
+        "dlc_lapp.05"
+      ]
+    },
+    {
+      "id": "dlc_lapp.07",
+      "order": 155,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_lapp",
+      "type": "talk",
+      "text": "Cross the sea of fire to the cave near the Shared Grave and exhaust Lapp's dialogue. He kicks you down the cliff, which completes his questline.",
+      "character": "lapp",
+      "requires": [
+        "dlc_lapp.06"
+      ],
+      "conflicts": [
+        "lapp_alive"
+      ],
+      "reward": "Lapp / Patches summons for Halflight"
+    },
+    {
+      "id": "reach.shared_grave",
+      "order": 156,
+      "chapter": "the_ringed_city",
+      "quest": "main_path",
+      "type": "reach",
+      "text": "Light the Shared Grave bonfire.",
+      "requires": [
+        "reach.ringed_streets"
+      ]
+    },
+    {
+      "id": "boss.midir",
+      "order": 157,
+      "chapter": "the_ringed_city",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Darkeater Midir (Shira can be summoned).",
+      "requires": [
+        "reach.shared_grave",
+        "dlc_shira.01"
+      ],
+      "boss": {
+        "name": "Darkeater Midir"
+      }
+    },
+    {
+      "id": "dlc_shira.02",
+      "order": 158,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_shira",
+      "type": "talk",
+      "text": "Return to Shira's room and talk to her for a Titanite Slab.",
+      "character": "shira",
+      "requires": [
+        "boss.midir"
+      ],
+      "reward": "Titanite Slab"
+    },
+    {
+      "id": "boss.halflight",
+      "order": 159,
+      "chapter": "the_ringed_city",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Halflight, Spear of the Church (Lapp and Patches can be summoned).",
+      "requires": [
+        "reach.ringed_inner_wall"
+      ],
+      "boss": {
+        "name": "Halflight, Spear of the Church"
+      }
+    },
+    {
+      "id": "dlc_patches.01",
+      "order": 160,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_patches",
+      "type": "summon",
+      "text": "Summon Unbreakable Patches for Halflight (needs Lapp's questline complete).",
+      "character": "patches",
+      "requires": [
+        "dlc_lapp.07",
+        "reach.ringed_inner_wall"
+      ],
+      "optional": true,
+      "confidence": "medium"
+    },
+    {
+      "id": "dlc_patches.02",
+      "order": 161,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_patches",
+      "type": "reward",
+      "text": "Lapp's armor set is a gift from Patches after Lapp's questline.",
+      "character": "patches",
+      "requires": [
+        "dlc_lapp.07"
+      ],
+      "optional": true,
+      "confidence": "low"
+    },
+    {
+      "id": "dlc_shira.03",
+      "order": 162,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_shira",
+      "type": "kill",
+      "text": "Wait at the location Shira uses to invade you and kill her.",
+      "character": "shira",
+      "requires": [
+        "dlc_shira.02"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "dlc_shira.04",
+      "order": 163,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_shira",
+      "type": "kill",
+      "text": "Kill the lone Ringed Knight nearby for a Titanite Slab.",
+      "character": "shira",
+      "requires": [
+        "dlc_shira.03"
+      ],
+      "reward": "Titanite Slab"
+    },
+    {
+      "id": "dlc_shira.05",
+      "order": 164,
+      "chapter": "the_ringed_city",
+      "quest": "dlc_shira",
+      "type": "reward",
+      "text": "Return to Shira's room and collect her armor set.",
+      "character": "shira",
+      "requires": [
+        "dlc_shira.04"
+      ]
+    },
+    {
+      "id": "boss.gael",
+      "order": 165,
+      "chapter": "the_ringed_city",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat Slave Knight Gael.",
+      "requires": [
+        "boss.midir",
+        "boss.halflight",
+        "dlc_shira.05"
+      ],
+      "boss": {
+        "name": "Slave Knight Gael"
+      }
+    },
+    {
+      "id": "checkpoint.wrap_up",
+      "order": 166,
+      "chapter": "final_wrap_up",
+      "quest": "main_path",
+      "type": "checkpoint",
+      "text": "Return to Firelink Shrine to wrap up quests before the final boss.",
+      "requires": [
+        "boss.twin_princes"
+      ]
+    },
+    {
+      "id": "sirris.10",
+      "order": 167,
+      "chapter": "final_wrap_up",
+      "quest": "sirris",
+      "type": "collect",
+      "text": "Pick up the Sunless Talisman near the entrance of Firelink Shrine (and Hodrick's Sunset Shield next to it).",
+      "character": "sirris",
+      "requires": [
+        "boss.twin_princes",
+        "sirris.08"
+      ],
+      "conflicts": [
+        "sirris_rosaria"
+      ]
+    },
+    {
+      "id": "irina_eygon.07",
+      "order": 168,
+      "chapter": "final_wrap_up",
+      "quest": "irina_eygon",
+      "type": "give",
+      "text": "Give Irina the Carim and Lothric tomes (holy route).",
+      "character": "irina",
+      "requires": [
+        "irina_eygon.03",
+        "irina_eygon.04",
+        "irina_eygon.06"
+      ],
+      "route": "irina_holy",
+      "conflicts": [
+        "irina_tomes",
+        "irina_route"
+      ]
+    },
+    {
+      "id": "irina_eygon.08",
+      "order": 169,
+      "chapter": "final_wrap_up",
+      "quest": "irina_eygon",
+      "type": "buy",
+      "text": "Buy all of Irina's miracles and exhaust her dialogue.",
+      "character": "irina",
+      "requires": [
+        "irina_eygon.07"
+      ],
+      "route": "irina_holy"
+    },
+    {
+      "id": "irina_eygon.09",
+      "order": 170,
+      "chapter": "final_wrap_up",
+      "quest": "irina_eygon",
+      "type": "reload",
+      "text": "Warp away and back. Irina moves to the room where you found the Fire Keeper set and Estus Ring and now acts as a Fire Keeper.",
+      "character": "irina",
+      "requires": [
+        "irina_eygon.08"
+      ],
+      "route": "irina_holy"
+    },
+    {
+      "id": "irina_eygon.10",
+      "order": 171,
+      "chapter": "final_wrap_up",
+      "quest": "irina_eygon",
+      "type": "collect",
+      "text": "Collect Eygon's weapons from Irina's original cell.",
+      "character": "eygon",
+      "requires": [
+        "irina_eygon.09"
+      ],
+      "optional": true,
+      "route": "irina_holy"
+    },
+    {
+      "id": "irina_eygon.11",
+      "order": 172,
+      "chapter": "final_wrap_up",
+      "quest": "irina_eygon",
+      "type": "give",
+      "text": "[Alternative dark route] Give Irina the Londor and Deep tomes instead. She disappears.",
+      "character": "irina",
+      "requires": [
+        "irina_eygon.05",
+        "yoel_yuria.04"
+      ],
+      "optional": true,
+      "route": "irina_dark",
+      "warning": "Ruins her questline; exclusive with the holy route.",
+      "conflicts": [
+        "irina_route",
+        "irina_tomes"
+      ]
+    },
+    {
+      "id": "irina_eygon.12",
+      "order": 173,
+      "chapter": "final_wrap_up",
+      "quest": "irina_eygon",
+      "type": "kill",
+      "text": "[Alternative dark route] Fight Eygon near the Cemetery of Ash and bring Irina back to Firelink.",
+      "character": "eygon",
+      "requires": [
+        "irina_eygon.11"
+      ],
+      "optional": true,
+      "route": "irina_dark",
+      "confidence": "medium"
+    },
+    {
+      "id": "karla.02",
+      "order": 174,
+      "chapter": "final_wrap_up",
+      "quest": "karla",
+      "type": "give",
+      "text": "Give Karla the Deep and Londor tomes plus the Grave Warden and Quelana pyromancy tomes. If she refuses a dark tome, offer it again.",
+      "character": "karla",
+      "requires": [
+        "karla.01",
+        "irina_eygon.05",
+        "yoel_yuria.04"
+      ]
+    },
+    {
+      "id": "karla.03",
+      "order": 175,
+      "chapter": "final_wrap_up",
+      "quest": "karla",
+      "type": "buy",
+      "text": "Buy all of Karla's items and exhaust her dialogue.",
+      "character": "karla",
+      "requires": [
+        "karla.02"
+      ]
+    },
+    {
+      "id": "cornyx.04",
+      "order": 176,
+      "chapter": "final_wrap_up",
+      "quest": "cornyx",
+      "type": "give",
+      "text": "Give Cornyx the Great Swamp, Carthus and Izalith pyromancy tomes.",
+      "character": "cornyx",
+      "requires": [
+        "cornyx.01"
+      ]
+    },
+    {
+      "id": "cornyx.05",
+      "order": 177,
+      "chapter": "final_wrap_up",
+      "quest": "cornyx",
+      "type": "buy",
+      "text": "Buy all of Cornyx's items and exhaust his dialogue.",
+      "character": "cornyx",
+      "requires": [
+        "cornyx.04"
+      ]
+    },
+    {
+      "id": "hawkwood.09",
+      "order": 178,
+      "chapter": "final_wrap_up",
+      "quest": "hawkwood",
+      "type": "collect",
+      "text": "Pick up Hawkwood's Shield near the Firelink entrance, guarded by a Starved Hound.",
+      "character": "hawkwood",
+      "requires": [
+        "boss.hawkwood"
+      ],
+      "optional": true
+    },
+    {
+      "id": "leonhard.07",
+      "order": 179,
+      "chapter": "final_wrap_up",
+      "quest": "leonhard",
+      "type": "reach",
+      "text": "Warp to the Rosaria's Bedchamber bonfire (Cathedral of the Deep).",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.06",
+        "sirris.10"
+      ],
+      "warning": "Only after Sirris is complete.",
+      "conflicts": [
+        "sirris_rosaria"
+      ]
+    },
+    {
+      "id": "leonhard.08",
+      "order": 180,
+      "chapter": "final_wrap_up",
+      "quest": "leonhard",
+      "type": "use",
+      "text": "Talk to Rosaria, join Rosaria's Fingers and give her a Pale Tongue.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.07"
+      ],
+      "conflicts": [
+        "sirris_rosaria"
+      ]
+    },
+    {
+      "id": "leonhard.09",
+      "order": 181,
+      "chapter": "final_wrap_up",
+      "quest": "leonhard",
+      "type": "talk",
+      "text": "Talk to Leonhard at the far end of the room.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.08"
+      ]
+    },
+    {
+      "id": "leonhard.10",
+      "order": 182,
+      "chapter": "final_wrap_up",
+      "quest": "leonhard",
+      "type": "collect",
+      "text": "Warp back to the same bonfire and take the Black Eye Orb in front of Rosaria's corpse.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.09",
+        "reach.anor_londo"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "leonhard.11",
+      "order": 183,
+      "chapter": "final_wrap_up",
+      "quest": "leonhard",
+      "type": "use",
+      "text": "Warp to Aldrich's bonfire and ride the elevator to the Sun Princess Ring room.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.10"
+      ]
+    },
+    {
+      "id": "leonhard.12",
+      "order": 184,
+      "chapter": "final_wrap_up",
+      "quest": "leonhard",
+      "type": "kill",
+      "text": "Use the Black Eye Orb to invade Leonhard and kill him.",
+      "character": "leonhard",
+      "requires": [
+        "leonhard.11"
+      ],
+      "reward": "Soul of Rosaria, Crescent Moon Sword, Silver Mask"
+    },
+    {
+      "id": "reach.kiln",
+      "order": 185,
+      "chapter": "kiln_of_the_first_flame",
+      "quest": "main_path",
+      "type": "use",
+      "text": "Place the Cinders of the four Lords (Abyss Watchers, Yhorm, Aldrich, Twin Princes) on their Firelink thrones, sit at the bonfire, and take the Kiln of the First Flame route.",
+      "requires": [
+        "boss.abyss_watchers",
+        "boss.yhorm",
+        "boss.aldrich",
+        "boss.twin_princes"
+      ]
+    },
+    {
+      "id": "boss.soul_of_cinder",
+      "order": 186,
+      "chapter": "kiln_of_the_first_flame",
+      "quest": "main_path",
+      "type": "boss",
+      "text": "Defeat the Soul of Cinder.",
+      "requires": [
+        "reach.kiln"
+      ],
+      "boss": {
+        "name": "Soul of Cinder"
+      }
+    },
+    {
+      "id": "choice.ending",
+      "order": 187,
+      "chapter": "kiln_of_the_first_flame",
+      "quest": "main_path",
+      "type": "choice",
+      "text": "Choose your ending (see the endings list).",
+      "requires": [
+        "boss.soul_of_cinder"
+      ]
+    },
+    {
+      "id": "ending.a",
+      "order": 188,
+      "chapter": "kiln_of_the_first_flame",
+      "quest": "main_path",
+      "type": "ending",
+      "text": "Ending A: Link the Fire. Interact with the bonfire that appears.",
+      "requires": [
+        "choice.ending"
+      ],
+      "route": "ending_a"
+    },
+    {
+      "id": "ending.b",
+      "order": 189,
+      "chapter": "kiln_of_the_first_flame",
+      "quest": "main_path",
+      "type": "ending",
+      "text": "Ending B: The End of Fire. Ignore the bonfire and use the Fire Keeper's summon sign (needs the Eyes given to her).",
+      "requires": [
+        "choice.ending",
+        "fire_keeper.02"
+      ],
+      "route": "ending_b"
+    },
+    {
+      "id": "ending.c",
+      "order": 190,
+      "chapter": "kiln_of_the_first_flame",
+      "quest": "main_path",
+      "type": "ending",
+      "text": "Ending C: The End of Fire (alternate). As Ending B, but attack the Fire Keeper during the final cutscene.",
+      "requires": [
+        "choice.ending",
+        "fire_keeper.02"
+      ],
+      "route": "ending_c"
+    },
+    {
+      "id": "ending.d",
+      "order": 191,
+      "chapter": "kiln_of_the_first_flame",
+      "quest": "main_path",
+      "type": "ending",
+      "text": "Ending D: Usurpation of Fire. Link the flame while carrying 8 Dark Sigils (Yoel's 5 + Anri Route 1's 3), never healed.",
+      "requires": [
+        "choice.ending",
+        "yoel_yuria.02",
+        "anri_horace.13",
+        "anri_horace.15"
+      ],
+      "route": "ending_d",
+      "conflicts": [
+        "sigil_healing",
+        "anri_routes"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "ending_a",
+      "label": "Ending A",
+      "name": "Link the Fire",
+      "requirements": "Defeat the Soul of Cinder and interact with the bonfire.",
+      "steps": [
+        "ending.a"
+      ]
+    },
+    {
+      "id": "ending_b",
+      "label": "Ending B",
+      "name": "The End of Fire",
+      "requirements": "Give the Eyes of a Fire Keeper to the Fire Keeper, defeat the Soul of Cinder, and use her summon sign.",
+      "steps": [
+        "ending.b"
+      ]
+    },
+    {
+      "id": "ending_c",
+      "label": "Ending C",
+      "name": "The End of Fire (alternate)",
+      "requirements": "As Ending B, but attack the Fire Keeper during the cutscene.",
+      "steps": [
+        "ending.c"
+      ]
+    },
+    {
+      "id": "ending_d",
+      "label": "Ending D",
+      "name": "Usurpation of Fire (Lord of Hollows)",
+      "requirements": "8 Dark Sigils (5 from Yoel, 3 from Anri Route 1), never healed; link the flame at the end.",
+      "steps": [
+        "ending.d"
+      ],
+      "excludes": [
+        "anri_route_2"
+      ],
+      "conflicts": [
+        "sigil_healing",
+        "anri_routes"
+      ]
+    }
+  ]
+}
