@@ -50,10 +50,11 @@ describe.skipIf(!existsSync(genPath))("app routes (SSR through the real router)"
     assert.ok(html.includes("Cemetery of Ash"));
     assert.ok(html.includes("Begin in the Cemetery of Ash."));
     assert.ok(html.includes("Also Open"));
-    // The detail view's Do-now panel is not part of the focus layout, but the
-    // at-risk strips are (they must be reachable while playing).
+    // The detail view's Do-now panel is not part of the focus layout, and the
+    // focus view shows only the Missable strip (no Warnings).
     assert.ok(!html.includes("Do now"));
     assert.ok(html.includes("Missable now"));
+    assert.ok(!html.includes('aria-label="Warnings"'));
     assert.ok(html.includes("Search steps, characters, bosses"));
     assert.ok(html.includes("Sources and unverified details"));
     assert.ok(html.includes(`data v${ds3.meta.version}`));
@@ -72,6 +73,29 @@ describe.skipIf(!existsSync(genPath))("app routes (SSR through the real router)"
     assert.ok(sections >= expected, `expected >= ${expected} chapter sections, got ${sections}`);
     assert.ok(html.includes("Do now"));
     assert.ok(html.includes("Missable now"));
+    assert.ok(html.includes('aria-label="Warnings"'));
+    store.reset();
+  });
+
+  test("deep-link step param pins the detail view, and the ViewToggle's navigation clears it", async () => {
+    store.reset();
+    const { routeTree } = await import("../routeTree.gen");
+    // isServer: false — bun has no document, but the memory history lets us
+    // exercise the browser commit path (commitLocation is a no-op otherwise).
+    const router = createRouter({
+      routeTree,
+      isServer: false,
+      origin: "http://localhost",
+      history: createMemoryHistory({ initialEntries: ["/?step=reach.cemetery_of_ash"] }),
+    });
+    await router.load();
+    // A deep link opens the detail view even with focusMode on…
+    assert.equal(router.state.location.search.step, "reach.cemetery_of_ash");
+    // …but the ViewToggle navigates home without the param, so FocusMode
+    // renders again. (A plain same-route navigate keeps the existing search,
+    // so the toggle must explicitly replace it with an empty one.)
+    await router.navigate({ to: "/", search: {} });
+    assert.equal(router.state.location.search.step, undefined);
     store.reset();
   });
 

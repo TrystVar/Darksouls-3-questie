@@ -42,7 +42,9 @@ function ViewToggle() {
     }`;
   // An explicit layout choice also clears a deep-link ?step= param: that param
   // pins the page to the detail layout, which would otherwise make the Focus
-  // button appear dead right after tapping a strip bullet (e.g. a warning).
+  // button appear dead right after tapping a strip bullet (e.g. a missable).
+  // Passing an empty search replaces the whole search (dropping ?step=),
+  // while omitting `search` would keep it.
   const choose = (toFocus: boolean) => {
     store.updateSettings({ focusMode: toFocus });
     void navigate({ to: "/", search: {} });
@@ -229,10 +231,12 @@ function FocusMode() {
         {/* Journey progress (mockup-d-focus sidebar) */}
         <OverallProgress />
       </header>
-      {/* At-risk objectives are also reachable from the focus view: they are
-          the one thing you must not miss while playing. Tapping one opens it on
-          the detail timeline. */}
+      {/* At-risk ("Missable now") objectives stay reachable from the focus
+          view: they are the one thing you must not miss while playing. Tapping
+          one opens it on the detail timeline. Warnings stay on the detail
+          timeline only (spec: the focus view is one area, one objective). */}
       <TimelineStrips
+        showWarnings={false}
         onGoTo={(s) => {
           void navigate({ to: "/", search: { step: s.id } });
         }}

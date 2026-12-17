@@ -82,11 +82,20 @@ function Strip({
   );
 }
 
-export function TimelineStrips({ onGoTo }: { onGoTo: (s: Step) => void }) {
+export function TimelineStrips({
+  onGoTo,
+  showWarnings = true,
+}: {
+  onGoTo: (s: Step) => void;
+  /** The focus view keeps its rail to at-risk steps but hides warnings: they
+   * belong to the detail timeline, and their bullets deep-link (?step=…) to
+   * it, which would otherwise pull the player out of focus mode. */
+  showWarnings?: boolean;
+}) {
   const progress = useProgress();
   const missable = status.missableNow(progress);
   const warnings = status.warnings(progress);
-  if (missable.length === 0 && warnings.length === 0) return null;
+  if (missable.length === 0 && (!showWarnings || warnings.length === 0)) return null;
   return (
     <div className="space-y-2">
       <Strip
@@ -97,14 +106,16 @@ export function TimelineStrips({ onGoTo }: { onGoTo: (s: Step) => void }) {
         steps={missable}
         onGoTo={onGoTo}
       />
-      <Strip
-        title="Warnings"
-        glyph="⚠"
-        chipClass="fatal"
-        tone="fatal"
-        steps={warnings}
-        onGoTo={onGoTo}
-      />
+      {showWarnings && (
+        <Strip
+          title="Warnings"
+          glyph="⚠"
+          chipClass="fatal"
+          tone="fatal"
+          steps={warnings}
+          onGoTo={onGoTo}
+        />
+      )}
     </div>
   );
 }
