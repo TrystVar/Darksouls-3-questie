@@ -340,12 +340,6 @@ function HeroCard({ step, fresh = false }: { step: Step; fresh?: boolean }) {
           <span aria-hidden="true">✖</span> Missed — {step.deadline?.reason}
         </p>
       )}
-      {step.warning && (
-        <p className="mt-3 text-sm" style={{ color: "var(--sev-warning)" }}>
-          <span aria-hidden="true">⚠</span> {step.warning}
-        </p>
-      )}
-
       {/* Complete button / counter, matching the StepCard semantics (incl. the
           deadline confirmation guard via useStepActions). The check is the
           mockup's oversized "seal" (92px, 110px for bosses). */}

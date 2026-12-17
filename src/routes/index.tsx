@@ -34,11 +34,19 @@ export const Route = createFileRoute("/")({
 /** Focus (default) vs Detail switch for the home page layout. */
 function ViewToggle() {
   const progress = useProgress();
+  const navigate = useNavigate();
   const focus = progress.settings.focusMode;
   const btn = (active: boolean) =>
     `tap act rounded-lg border px-3 py-1 text-xs font-medium ${
       active ? "" : "border-edge text-muted"
     }`;
+  // An explicit layout choice also clears a deep-link ?step= param: that param
+  // pins the page to the detail layout, which would otherwise make the Focus
+  // button appear dead right after tapping a strip bullet (e.g. a warning).
+  const choose = (toFocus: boolean) => {
+    store.updateSettings({ focusMode: toFocus });
+    void navigate({ to: "/", search: {} });
+  };
   return (
     <div role="group" aria-label="Timeline layout" className="flex gap-1 self-center">
       <button
@@ -46,7 +54,7 @@ function ViewToggle() {
         aria-pressed={focus}
         className={btn(focus)}
         style={focus ? { borderColor: "var(--ember)", color: "var(--ember)" } : undefined}
-        onClick={() => store.updateSettings({ focusMode: true })}
+        onClick={() => choose(true)}
       >
         Focus
       </button>
@@ -55,7 +63,7 @@ function ViewToggle() {
         aria-pressed={!focus}
         className={btn(!focus)}
         style={!focus ? { borderColor: "var(--ember)", color: "var(--ember)" } : undefined}
-        onClick={() => store.updateSettings({ focusMode: false })}
+        onClick={() => choose(false)}
       >
         Detail
       </button>
